@@ -18,4 +18,8 @@
 #chapter("08-分布变换.typ")
 #chapter("09-极限定理.typ")
 #chapter("10-指数分布族.typ")
+#chapter("11-随机图.typ")
+#chapter("12-节点分析.typ")
+#chapter("13-群分析.typ")
+#chapter("14-全网分析.typ")
 #chapter("A-概率统计.typ")
