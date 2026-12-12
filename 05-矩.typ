@@ -74,7 +74,7 @@
   令$X_1, X_2, …, X_n$为独立同分布，且均值为$μ$、方差为$σ^2$的随机变量，则样本的
   - 期望为：$𝔼[macron(X_n)] = μ$
   - 方差为：$"Var"(macron(X_n)) = frac(σ^2, n)$
-  对样本的常用估计统计量还有样本标准差，又称标准误差（standard error of the mean，SEM），数值上是样本方差的开方。
+  样本标准差$S_n$（样本方差的开方）估计的是总体标准差$σ$，刻画样本值自身的离散程度；它不是标准误差。均值的标准误差（standard error of the mean，SEM）定义为$sqrt("Var"(macron(X_n))) = σ / sqrt(n)$，实践中用$S_n / sqrt(n)$估计，两者相差一个$sqrt(n)$因子。
 ]
 
 #figure(

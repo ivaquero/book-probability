@@ -300,7 +300,7 @@ $ D_M (x)^2 = sum_(i=1)^p y_i^2 / λ_i $
 ]
 
 #theorem(ctext("样本均值与方差的独立性"))[
-  设$X_1, … , X_n limits(∼)^("i.i.d.") 𝒩(μ, σ^2)$，则$"Cov"(macron(X_n), S_n^2) = 0$
+  设$X_1, … , X_n limits(∼)^("i.i.d.") 𝒩(μ, σ^2)$，则$"Cov"(macron(X_n), S_n^2) = 0$。正态总体下的结论更强：$macron(X_n)$与$S_n^2$不仅不相关，而且相互独立（可用 Basu 定理一行得到）；一般分布只有协方差为$0$这一半。
 ]
 
 #theorem(ctext("积分布"))[

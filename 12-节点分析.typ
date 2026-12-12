@@ -10,7 +10,7 @@
   以焦点顶点$u$为中心、由$u$及其全部邻点（分身，alters）以及这些邻点之间的边构成的子图，记作$G_u$。
 ]
 
-全网分析看结构（密度、间距、聚类），自我网络分析看关系内容，尤其是关系的多联性（multiplexity）：只有一个维度的边称为单联（uniplex），有一个以上维度者为多联（multiplex），通常多联比单联更强、更稳定。自我网络的规模由分身数决定；同一组分身若彼此相连，便构成一个组件，其内部密度明显高于对外的连接密度。改变焦点顶点，即可在整个网络上巡航。
+全网分析看结构（密度、间距、聚类），自我网络分析看关系内容，尤其是关系的多联性（multiplexity）：只有一个维度的边称为单联（uniplex），有一个以上维度者为多联（multiplex），通常多联比单联更强、更稳定。自我网络的规模由分身数决定；同一组分身若彼此相连，便构成一个组件，其内部密度明显高于对外的连接密度。改变焦点顶点，即可在整个网络上巡航。下面的插图取自 5 个事件、12 名成员的隶属数据，随后的代码块则是另一张 6 顶点小图，两者的数值不可直接对照。
 
 #figure(
   image("images/network/network_ego_network.png", width: 84%),
@@ -21,8 +21,8 @@
 
 g = nx.Graph()
 g.add_edges_from([(1, 2), (1, 3), (2, 3), (1, 4), (4, 5), (4, 6), (5, 6)])
-ego = nx.ego_graph(g, 4, radius=1)          # 焦点 4 及其邻点
-nx.density(g), nx.density(ego)              # 0.33, 0.60")
+ego = nx.ego_graph(g, 4, radius=1)          # 焦点 4 与三个邻点 1、5、6
+nx.density(g), nx.density(ego)              # 0.47, 0.67")
 
 
 = 二分图与隶属结构
@@ -63,7 +63,7 @@ nx.density(g), nx.density(ego)              # 0.33, 0.60")
 
 #figure(
   image("images/network/network_centrality_panels.png", width: 96%),
-  caption: "同一张 Krackhardt 风筝图上三种中心度的排序差异：风筝的稠密端胜在度与近，链状节点 G 胜在间。",
+  caption: "同一张 Krackhardt 风筝图上三种中心度的排序差异：稠密端的 D 度中心度最高（0.667），F 与 G 的近中心度并列最高（0.643），而链上枢纽 H 的间中心度最高（0.389）。",
 )
 
 Krackhardt 风筝图（kite graph）由两组顶点构成：0–6 号顶点相互稠密连接，7–9 号呈链状，共 10 顶点 18 边，是展示三种中心度分歧的标准算例。
@@ -79,7 +79,7 @@ for name, cent in (
     print(name, sorted(cent.items(), key=itemgetter(1), reverse=True)[:3])")
 
 
-输出中节点 3 的度中心度最高（$0.667$），而链上的节点 7 在三类指标里都排在末位附近——同一张图、三种「重要」。
+输出中节点 3（D）的度中心度最高（$0.667$），节点 5、6（F、G）的近中心度并列最高（$0.643$），节点 7（H）的间中心度最高（$0.389$）——它是链与稠密块之间的唯一通道。三项指标同时垫底的是节点 9（J）：度$0.111$、近$0.310$、间$0$。同一张图、三种「重要」。
 
 == 特征向量中心度与 PageRank
 
@@ -95,13 +95,15 @@ $ "PR"(u) = (1 - α) / N + α sum_(v: (v, u) ∈ E) "PR"(v) / d_"out"(v), $
 
 #figure(
   image("images/network/network_pagerank.png", width: 84%),
-  caption: "风筝图改为有向后的 PageRank：节点大小与右侧排序一致，被多个稠密页指向的 A 居首。",
+  caption: "10 顶点、14 弧的示例引用图（A–J）上的 PageRank（$α = 0.85$）：节点大小与右端排序一致，被 B、C、F 三方指向的 A 居首（$0.203$）。",
 )
 
 #code("g = nx.DiGraph()
 g.add_edges_from([(\"B\", \"A\"), (\"C\", \"A\"), (\"C\", \"B\"), (\"D\", \"B\"),
-                  (\"E\", \"D\"), (\"F\", \"A\"), (\"F\", \"E\"), (\"G\", \"D\")])
-nx.pagerank(g, alpha=0.85)")
+                  (\"D\", \"C\"), (\"E\", \"D\"), (\"E\", \"F\"), (\"F\", \"A\"),
+                  (\"F\", \"E\"), (\"G\", \"D\"), (\"H\", \"G\"), (\"I\", \"J\"),
+                  (\"J\", \"H\"), (\"J\", \"I\")])          # 10 顶点、14 弧
+sorted(nx.pagerank(g, alpha=0.85).items(), key=itemgetter(1), reverse=True)[:3]")
 
 
 = 基于路径的其他指标

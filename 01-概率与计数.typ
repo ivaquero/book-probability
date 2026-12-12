@@ -82,7 +82,7 @@ Cartesian 幂：$n$元集合有$2^(n)$个子集，其$k$阶 Cartesian 幂有$n^(
   考虑$n$个对象，并从它们中选出$k$个对象，每次选择后放回。则有$n^k$种可能的结果。
 ]
 
-#theorem(ctext("二项式定理"))[
+#theorem(ctext("组合数"))[
   对$k ≤ n$，有
 
   $
@@ -90,6 +90,8 @@ Cartesian 幂：$n$元集合有$2^(n)$个子集，其$k$阶 Cartesian 幂有$n^(
   $
 
   对$k > n$，有$binom(n, k) = 0$。
+
+  由它可得二项式定理：$(x + y)^n = sum_(k=0)^n binom(n, k) x^k y^(n - k)$；取$x = y = 1$即$2^n = sum_(k=0)^n binom(n, k)$，也就是$n$个元素的全部子集数。
 ]
 
 #theorem[
@@ -161,7 +163,7 @@ $
   $
 ]
 
-#corollary(title: ctext("二元容斥原理"))[
+#corollary(title: ctext("对称差的概率"))[
   $
     P(A Δ B) = P(A) + P(B) - 2P(A ∩ B)
   $

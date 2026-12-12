@@ -12,6 +12,7 @@ import itertools
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
+from matplotlib.ticker import LogLocator, NullLocator
 from scipy.stats import poisson
 
 from ._registry import chart
@@ -149,36 +150,59 @@ def make_network_er_degree(
 
 @chart("network/ba_model")
 def make_network_ba_model(
-    *, n=300, m=2, seed=42, title="Barabási–Albert Scale-Free Graph"
+    *,
+    n=1000,
+    n_draw=300,
+    m=2,
+    kmin=3,
+    ccdf_cut=0.01,
+    seed=42,
+    title="Barabási–Albert Scale-Free Graph",
 ):
-    """BA preferential-attachment graph and its log-log degree distribution."""
+    """BA graph: a small copy shows the hub structure, a larger sample the tail.
+
+    Least-squares fitting of the PMF tail is unstable -- the same model returns slopes
+    anywhere between -1.4 and -7 depending on n and on the window -- so the straight
+    line is fitted to the CCDF over k >= kmin while that curve still carries at least
+    ``ccdf_cut`` of the mass. A CCDF slope s implies an exponent gamma = 1 - s, and
+    preferential attachment predicts gamma = 3.
+    """
     set_style()
 
     g = nx.barabasi_albert_graph(n, m, seed=seed)
-    ks, pmf, _ = _pmf_ccdf(_degree_sequence(g))
-    tail = (ks >= m + 1) & (pmf > 0)
-    slope, intercept = np.polyfit(np.log(ks[tail]), np.log(pmf[tail]), 1)
-    deg = dict(g.degree())
+    show = nx.barabasi_albert_graph(n_draw, m, seed=seed + 1)
+    ks, pmf, ccdf = _pmf_ccdf(_degree_sequence(g))
+    tail = ks >= kmin
+    fit = tail & (ccdf >= ccdf_cut)
+    slope, intercept = np.polyfit(np.log(ks[fit]), np.log(ccdf[fit]), 1)
+    deg = dict(show.degree())
 
     fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(10, 4.2))
     _draw(
-        g,
+        show,
         ax0,
-        pos=nx.spring_layout(g, seed=seed),
-        size=[9 * d for d in deg.values()],
-        color=[deg[v] for v in g],
+        pos=nx.spring_layout(show, seed=seed),
+        size=[4 + 8 * d for d in deg.values()],
+        color=[deg[v] for v in show],
         labels=False,
     )
-    ax0.set(title="nodes sized and shaded by degree")
-    ax1.loglog(ks[tail], pmf[tail], "o", ms=3, label="empirical")
+    ax0.set(title=f"structure: n = {n_draw}, m = {m}, hubs stand out")
+    ax1.loglog(ks[tail], pmf[tail], "o", ms=2.5, alpha=0.45, label=f"PMF (n = {n})")
+    ax1.loglog(ks[tail], ccdf[tail], "s", ms=2.5, label="CCDF")
     ax1.loglog(
-        ks[tail],
-        np.exp(intercept) * ks[tail] ** slope,
+        ks[fit],
+        np.exp(intercept) * ks[fit] ** slope,
         "-",
-        label=rf"fit: slope {slope:.2f}",
+        label=rf"CCDF fit {slope:.2f} $\Rightarrow \gamma \approx$ {1 - slope:.1f}",
     )
-    ax1.set(xlabel="degree k (log)", ylabel="P(D = k) (log)", title=title)
-    ax1.legend()
+    ax1.set(
+        xlabel=f"degree k (log), fit window k ≥ {kmin}, CCDF ≥ {ccdf_cut}",
+        ylabel="P(D = k), P(D ≥ k)",
+        title=title,
+    )
+    ax1.xaxis.set_major_locator(LogLocator(base=10.0, numticks=8))
+    ax1.xaxis.set_minor_locator(NullLocator())
+    ax1.legend(fontsize=8)
     return fig
 
 
@@ -209,6 +233,8 @@ def make_network_ccdf(
             label=f"{name} CCDF",
         )
     ax.set(xlabel="degree k (log)", ylabel="P(D ≥ k)", title=title)
+    ax.xaxis.set_major_locator(LogLocator(base=10.0, numticks=8))
+    ax.xaxis.set_minor_locator(NullLocator())
     ax.legend(fontsize=8)
     return fig
 
@@ -240,7 +266,7 @@ def make_network_centrality_panels(*, title="Three Centralities on the Kite Grap
 
 @chart("network/pagerank")
 def make_network_pagerank(*, alpha=0.85, title="PageRank on a Directed Graph"):
-    """Kite graph as a citation network: node size and bar plot of PageRank."""
+    """Directed citation-style example graph: node size and bar plot of PageRank."""
     set_style()
 
     g = nx.DiGraph()
@@ -486,12 +512,14 @@ def make_network_clique(*, title="Maximal Cliques and Clique Number"):
 
 @chart("network/kcore")
 def make_network_kcore(*, title="k-Core Decomposition and Coreness"):
-    """Karate club graph coloured by coreness (2-shell through 4-shell)."""
+    """Karate club graph coloured by coreness; one legend entry per existing shell."""
     set_style()
 
     g = nx.karate_club_graph()
     cn = nx.core_number(g)
-    palette = {2: "lightgray", 3: "C0", 4: "C1", 5: "C3"}
+    shades = ["lightgray", "C0", "C1", "C2", "C3", "C4"]
+    levels = sorted(set(cn.values()))
+    palette = dict(zip(levels, shades[: len(levels)], strict=True))
 
     fig, ax = plt.subplots(figsize=(6.6, 5.4))
     _draw(
@@ -499,7 +527,7 @@ def make_network_kcore(*, title="k-Core Decomposition and Coreness"):
         ax,
         pos=nx.spring_layout(g, seed=3),
         size=120,
-        color=[palette.get(cn[v], "C4") for v in g],
+        color=[palette[cn[v]] for v in g],
         cmap=None,
         labels=False,
     )
@@ -549,18 +577,18 @@ def make_network_triad_census(*, title="The 16 Directed Triad Types (M-A-N Code)
         "003": [],
         "012": [(0, 1)],
         "102": [(0, 1), (1, 0)],
-        "021C": [(0, 1), (1, 2)],
-        "021D": [(1, 0), (1, 2)],
-        "021U": [(0, 1), (2, 1)],
-        "111C": [(0, 1), (1, 0), (2, 0)],
-        "111D": [(0, 1), (1, 0), (1, 2)],
-        "111U": [(0, 1), (1, 0), (2, 1)],
-        "030T": [(0, 1), (1, 2), (0, 2)],
-        "030C": [(0, 1), (1, 2), (2, 0)],
-        "120D": [(0, 1), (1, 0), (0, 2), (1, 2)],
-        "120U": [(0, 1), (1, 0), (2, 0), (2, 1)],
-        "201D": [(0, 1), (1, 0), (0, 2), (2, 0), (1, 2)],
-        "201U": [(0, 1), (1, 0), (0, 2), (2, 0), (2, 1)],
+        "021D": [(0, 1), (0, 2)],
+        "021U": [(1, 0), (2, 0)],
+        "021C": [(1, 0), (0, 2)],
+        "111D": [(0, 1), (1, 0), (2, 0)],
+        "111U": [(0, 1), (1, 0), (0, 2)],
+        "030T": [(0, 1), (0, 2), (1, 2)],
+        "030C": [(0, 1), (2, 0), (1, 2)],
+        "201": [(0, 1), (1, 0), (0, 2), (2, 0)],
+        "120D": [(1, 0), (0, 2), (2, 0), (1, 2)],
+        "120U": [(0, 1), (1, 0), (0, 2), (1, 2)],
+        "120C": [(0, 1), (1, 0), (2, 0), (1, 2)],
+        "210": [(0, 1), (1, 0), (0, 2), (2, 0), (1, 2)],
         "300": [(0, 1), (1, 0), (1, 2), (2, 1), (0, 2), (2, 0)],
     }
     pos = {0: (0, 1), 1: (-0.87, -0.5), 2: (0.87, -0.5)}
@@ -656,7 +684,7 @@ def make_network_core_periphery(*, title="Core / Periphery Structure"):
     ax1.set(
         xlabel="node (coreness order)",
         ylabel="coreness",
-        title=f"core = {split} nodes of 38",
+        title=f"core = {split} nodes of {len(order)}",
     )
     return fig
 
