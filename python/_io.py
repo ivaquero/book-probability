@@ -19,7 +19,16 @@ IMAGES_ROOT = pathlib.Path(__file__).resolve().parent.parent / "images"
 
 DEFAULT_DPI = 150
 
-TOPICS = ("distrib", "funcs", "fractals", "graphs", "metric", "physics", "trials")
+TOPICS = (
+    "distrib",
+    "funcs",
+    "fractals",
+    "graphs",
+    "metric",
+    "network",
+    "physics",
+    "trials",
+)
 
 
 def split_chart_id(chart_id: str) -> tuple[str, str]:
