@@ -5,6 +5,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
+from matplotlib.figure import Figure
 from scipy.special import comb
 
 from ._registry import chart
@@ -137,8 +138,7 @@ def reachable_nodes(g, start, directed=False):
 def reachable_nodes_precheck(g, start):
     """DFS reachable set that filters already-seen neighbours before extending.
 
-    A constant-factor speedup over :func:`reachable_nodes`. Rescued from
-    former ``graphs/metric_complexity.py``.
+    A constant-factor speedup over :func:`reachable_nodes`.
     """
     seen = set()
     stack = [start]
@@ -155,11 +155,6 @@ def is_connected(g):
     """True when every node is reachable from the first node (undirected)."""
     start = next(iter(g))
     return len(reachable_nodes(g, start)) == len(g)
-
-
-def is_connected_digraph(g):
-    """True when the digraph is strongly connected (every start reaches all)."""
-    return all(len(reachable_nodes(g, start, directed=True)) >= len(g) for start in g)
 
 
 def prob_connected(n, p, iters, rng):
@@ -289,7 +284,7 @@ def make_regular_graph(n, k):
 @chart("graphs/bfs_reach")
 def make_graph_bfs_reach(
     *, n=30, p=0.05, seed=7, start=0, node_size=900, title="BFS Reachable Component"
-):
+) -> Figure:
     """Circular layout of ``G(n, p)`` with the BFS-reachable set of ``start`` red."""
     set_style()
 
@@ -311,7 +306,7 @@ def make_graph_bfs_reach(
 @chart("graphs/cluster_size")
 def make_graph_cluster_size(
     *, n=60, p=0.04, seed=42, title="Component Size via DFS Reachability"
-):
+) -> Figure:
     """Histogram of per-node reachable-set sizes; counts sum to ``n``."""
     set_style()
 
@@ -340,7 +335,7 @@ def make_graph_clustering_bars(
     seed=42,
     node_color="C1",
     title="Per-Node Clustering Coefficient",
-):
+) -> Figure:
     """Bar of ``C(u)`` per node, with graph-mean ``C`` overlaid as a hline."""
     set_style()
 
@@ -362,7 +357,7 @@ def make_graph_clustering_bars(
 @chart("graphs/complete_digraph")
 def make_graph_random_d(
     *, n=5, node_color="C2", node_size=1000, title="Complete Directed Graph"
-):
+) -> Figure:
     """Circular layout of the complete digraph on ``n`` nodes."""
     set_style()
 
@@ -384,7 +379,7 @@ def make_graph_connectivity(
     seed=42,
     ps=(0.02, 0.06, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50),
     title="P(connected) for G(n, p)",
-):
+) -> Figure:
     """Classic sharp transition around the connectivity threshold ``p = ln n / n``."""
     set_style()
 
@@ -420,7 +415,7 @@ def make_graph_dijkstra(
     node_size=900,
     cmap="viridis",
     title="Shortest-Path Levels (Dijkstra)",
-):
+) -> Figure:
     """Ring lattice ``G(n, k)`` with nodes coloured by shortest-hop distance."""
     set_style()
 
@@ -445,7 +440,7 @@ def make_graph_dijkstra(
 @chart("graphs/path_matrix")
 def make_graph_path_matrix(
     *, n=12, k=4, cmap="magma", title="All-Pairs Shortest-Path Distances"
-):
+) -> Figure:
     """Heatmap of the unweighted distance matrix for the ring lattice ``G(n, k)``."""
     set_style()
 
@@ -476,7 +471,7 @@ def make_graph_random(
     node_color="C3",
     node_size=1000,
     title="Erdős–Rényi G(n, p)",
-):
+) -> Figure:
     """Circular layout of an Erdős–Rényi G(n, p) random graph."""
     set_style()
 
@@ -494,7 +489,7 @@ def make_graph_random(
 @chart("graphs/random_nm")
 def make_graph_er(
     *, n=10, m=15, seed=42, node_color="C4", node_size=1000, title="Erdős–Rényi G(n, m)"
-):
+) -> Figure:
     """Circular layout of an Erdős–Rényi G(n, m) random graph."""
     set_style()
 
@@ -512,7 +507,7 @@ def make_graph_er(
 @chart("graphs/regular")
 def make_path_regular(
     *, n=10, k=3, node_color="C4", node_size=1000, title="Regular Graph"
-):
+) -> Figure:
     """Circular layout of a ``k``-regular graph on ``n`` nodes."""
     set_style()
 
@@ -529,7 +524,7 @@ def make_path_regular(
 @chart("graphs/ring_lattice")
 def make_graph_ring_lattice(
     *, n=12, k=4, node_size=900, node_color="C0", title="Ring Lattice G(n, k)"
-):
+) -> Figure:
     """Every node joined to its ``k/2`` neighbours on both sides of a ring."""
     set_style()
 
@@ -554,7 +549,7 @@ def make_graph_ws_exp(
     ps=(0.0001, 0.001, 0.01, 0.1, 1.0),
     seed=42,
     title="Normalized clustering coefficient and path length",
-):
+) -> Figure:
     """Both metrics divided by their ring-lattice value: the small-world window."""
     set_style()
 
@@ -590,7 +585,7 @@ def make_graph_ws(
     node_color="red",
     node_size=200,
     title="Watts-Strogatz Rewiring",
-):
+) -> Figure:
     """One ring lattice (``p=0``) to one random graph (``p=1``) per panel."""
     set_style()
 
@@ -632,7 +627,7 @@ def make_graph_ws_sampled(
     seed=42,
     ps=(0.001, 0.01, 0.1, 1.0),
     title="Sampled Characteristic Path Length L(p)",
-):
+) -> Figure:
     """Monte-Carlo mean of pair-sampled shortest-path distances across ``p``."""
     set_style()
 

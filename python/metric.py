@@ -7,6 +7,7 @@ import math
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import cm, patches
+from matplotlib.figure import Figure
 from scipy import stats
 
 from ._registry import chart
@@ -220,7 +221,7 @@ def make_cov3d(
     n_samples=1000,
     seed=42,
     title="3D Covariance Ellipsoid",
-):
+) -> Figure:
     """A 3-sigma covariance ellipsoid with a scatter of matching samples."""
     set_style()
 
@@ -247,7 +248,7 @@ def make_cov3d_scatter(
     grid=40,
     seed=42,
     title="3D Covariance Scatter + Marginal Contours",
-):
+) -> Figure:
     """Scatter of a bivariate normal lifted to z=0 with projected marginal PDFs."""
     set_style()
 
@@ -273,7 +274,7 @@ def make_cov3d_surface(
     cov=((10.0, 0.0), (0.0, 4.0)),
     grid=40,
     title="3D Gaussian PDF Surface",
-):
+) -> Figure:
     """The 100x bivariate-normal PDF rendered as a 3D surface."""
     set_style()
 
@@ -296,7 +297,7 @@ def make_cov_ellipse(
     facecolor="green",
     alpha=0.2,
     title="Covariance Ellipse",
-):
+) -> Figure:
     """Covariance ellipse of a 2x2 matrix at several standard-deviation rings."""
     set_style()
 
@@ -321,7 +322,7 @@ def make_cov_prod(
     cov_prior=((6, 0), (0, 6)),
     cov_likelihood=((2, 1.9), (1.9, 2)),
     title="Bayesian Gaussian Product",
-):
+) -> Figure:
     """Posterior = prior x likelihood for two Gaussians (ellipse overlays)."""
     set_style()
 
@@ -371,7 +372,7 @@ def make_entropy(
     rvs_size=200,
     seed=42,
     title="Discrete Entropy (empirical vs. true vs. uniform)",
-):
+) -> Figure:
     """Entropy of an empirical sample, the true binomial PMF and a uniform PMF."""
     set_style()
 
@@ -411,7 +412,7 @@ def make_sem(
     mean_shift=5.0,
     seed=42,
     title="Standard Deviation vs. Standard Error of the Mean",
-):
+) -> Figure:
     """A sample with its ±SD and ±SEM bands, mean and explanatory arrows."""
     set_style()
 

@@ -6,6 +6,7 @@ from typing import NamedTuple
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.figure import Figure
 from scipy import stats
 
 from ._registry import chart
@@ -53,7 +54,7 @@ def make_clt(
     loc=1,
     seed=42,
     title="Central Limit Theorem",
-):
+) -> Figure:
     """Sampling distribution of the mean of ``n`` exponentials, for growing ``n``."""
     set_style()
 
@@ -81,7 +82,7 @@ def make_clt(
 @chart("trials/conv_unif")
 def make_conv_unif(
     *, n_trials=100000, bins=20, seed=42, color="blue", title="Histogram of $T = X + Y$"
-):
+) -> Figure:
     """Histogram of ``T = X + Y`` for two i.i.d. uniforms (triangular law)."""
     set_style()
 
@@ -104,7 +105,7 @@ def make_lln(
     seed=42,
     yticks=(0.0, 0.5, 1.0),
     title="Visualizing the Law of Large Numbers",
-):
+) -> Figure:
     """Running mean of Bernoulli(p) trials converging to ``p``."""
     set_style()
 
@@ -145,7 +146,7 @@ def make_norm_3sigma(
     y_min=0.0,
     y_max=0.45,
     title="Percentage of X falling between $i$ σ",
-):
+) -> Figure:
     """Normal PDF with the ``1σ/2σ/3σ`` bands shaded and their coverage labelled."""
     set_style()
 
@@ -180,7 +181,7 @@ def make_norm_3sigma(
 @chart("trials/norm_pdf_cdf")
 def make_norm_pdf_cdf(
     *, loc=0.0, scale=1.0, x_min=-4.0, x_max=4.0, x_num=201, title="Normal PDF and CDF"
-):
+) -> Figure:
     """Left: normal PDF with the ``[x_min, loc]`` area shaded; right: the CDF."""
     set_style()
 
@@ -230,7 +231,7 @@ def make_prod_gaussian(
     x_max=15.0,
     x_num=100,
     title="Product of Two Gaussians",
-):
+) -> Figure:
     """Two Gaussians and (up to a constant) their product ``N(m1,v1)·N(m2,v2)``."""
     set_style()
 

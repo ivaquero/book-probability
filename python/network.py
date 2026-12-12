@@ -13,6 +13,7 @@ from typing import cast
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
+from matplotlib.figure import Figure
 from matplotlib.ticker import LogLocator, NullLocator
 from scipy.stats import poisson
 
@@ -128,7 +129,7 @@ def _project(B, top):
 @chart("network/er_degree")
 def make_network_er_degree(
     *, n=2000, mean_degree=4, seed=42, title="ER Degree: Binomial → Poisson"
-):
+) -> Figure:
     """Empirical degree histogram of G(n, p) against the Poisson limit."""
     set_style()
 
@@ -161,7 +162,7 @@ def make_network_ba_model(
     ccdf_cut=0.01,
     seed=42,
     title="Barabási–Albert Scale-Free Graph",
-):
+) -> Figure:
     """BA graph: a small copy shows the hub structure, a larger sample the tail.
 
     Least-squares fitting of the PMF tail is unstable -- the same model returns slopes
@@ -212,7 +213,7 @@ def make_network_ba_model(
 @chart("network/ccdf")
 def make_network_ccdf(
     *, n=2000, m=2, mean_degree=4, seed=42, title="PMF vs CCDF on Log-Log Axes"
-):
+) -> Figure:
     """The CCDF smooths the tail: power law (BA) versus exponential (ER)."""
     set_style()
 
@@ -246,7 +247,9 @@ def make_network_ccdf(
 
 
 @chart("network/centrality_panels")
-def make_network_centrality_panels(*, title="Three Centralities on the Kite Graph"):
+def make_network_centrality_panels(
+    *, title="Three Centralities on the Kite Graph"
+) -> Figure:
     """Same graph, three rankings: degree, closeness and betweenness centrality."""
     set_style()
 
@@ -268,7 +271,9 @@ def make_network_centrality_panels(*, title="Three Centralities on the Kite Grap
 
 
 @chart("network/pagerank")
-def make_network_pagerank(*, alpha=0.85, title="PageRank on a Directed Graph"):
+def make_network_pagerank(
+    *, alpha=0.85, title="PageRank on a Directed Graph"
+) -> Figure:
     """Directed citation-style example graph: node size and bar plot of PageRank."""
     set_style()
 
@@ -308,7 +313,7 @@ def make_network_pagerank(*, alpha=0.85, title="PageRank on a Directed Graph"):
 
 
 @chart("network/eccentricity")
-def make_network_eccentricity(*, title="Eccentricity, Radius and Diameter"):
+def make_network_eccentricity(*, title="Eccentricity, Radius and Diameter") -> Figure:
     """Node shade = eccentricity; the diameter pair and the centre are marked."""
     set_style()
 
@@ -355,7 +360,7 @@ def make_network_eccentricity(*, title="Eccentricity, Radius and Diameter"):
 
 
 @chart("network/bridge")
-def make_network_bridge(*, title="Bridge Nodes and Weak Ties"):
+def make_network_bridge(*, title="Bridge Nodes and Weak Ties") -> Figure:
     """Two dense clusters joined by one edge: the bridge carries all traffic."""
     set_style()
 
@@ -387,7 +392,7 @@ def make_network_bridge(*, title="Bridge Nodes and Weak Ties"):
 @chart("network/ego_network")
 def make_network_ego_network(
     *, ego=4, title="Ego Network of an Affiliation Projection"
-):
+) -> Figure:
     """Membership data projected onto people, then the ego net around one member."""
     set_style()
 
@@ -434,7 +439,9 @@ def make_network_ego_network(
 
 
 @chart("network/bipartite")
-def make_network_bipartite(*, title="Bipartite Graph and One-Mode Projection"):
+def make_network_bipartite(
+    *, title="Bipartite Graph and One-Mode Projection"
+) -> Figure:
     """Events-by-people membership graph and the projected people graph."""
     set_style()
 
@@ -494,7 +501,7 @@ def make_network_bipartite(*, title="Bipartite Graph and One-Mode Projection"):
 
 
 @chart("network/clique")
-def make_network_clique(*, title="Maximal Cliques and Clique Number"):
+def make_network_clique(*, title="Maximal Cliques and Clique Number") -> Figure:
     """Kite graph with its maximal cliques shaded; ω is the largest order."""
     set_style()
 
@@ -514,7 +521,7 @@ def make_network_clique(*, title="Maximal Cliques and Clique Number"):
 
 
 @chart("network/kcore")
-def make_network_kcore(*, title="k-Core Decomposition and Coreness"):
+def make_network_kcore(*, title="k-Core Decomposition and Coreness") -> Figure:
     """Karate club graph coloured by coreness; one legend entry per existing shell."""
     set_style()
 
@@ -544,7 +551,9 @@ def make_network_kcore(*, title="k-Core Decomposition and Coreness"):
 
 
 @chart("network/transitivity")
-def make_network_transitivity(*, title="Transitivity: Closed versus Open Triples"):
+def make_network_transitivity(
+    *, title="Transitivity: Closed versus Open Triples"
+) -> Figure:
     """Friends of friends: the share of connected triples that close into triangles."""
     set_style()
 
@@ -575,7 +584,9 @@ def make_network_transitivity(*, title="Transitivity: Closed versus Open Triples
 
 
 @chart("network/triad_census")
-def make_network_triad_census(*, title="The 16 Directed Triad Types (M-A-N Code)"):
+def make_network_triad_census(
+    *, title="The 16 Directed Triad Types (M-A-N Code)"
+) -> Figure:
     """Every triad isomorphism class: M mutual, A asymmetric, N null dyads."""
     set_style()
 
@@ -612,7 +623,9 @@ def make_network_triad_census(*, title="The 16 Directed Triad Types (M-A-N Code)
 
 
 @chart("network/blockmodel")
-def make_network_blockmodel(*, title="Blockmodel: Image Matrix and Quotient Graph"):
+def make_network_blockmodel(
+    *, title="Blockmodel: Image Matrix and Quotient Graph"
+) -> Figure:
     """Path graph folded into pairs: permuted adjacency matrix plus quotient graph."""
     set_style()
 
@@ -642,7 +655,7 @@ def make_network_modularity(
     p_out=0.012,
     seed=42,
     title="Modularity of a Planted Partition",
-):
+) -> Figure:
     """SBM communities versus random labels: Q rewards the dense within-block cut."""
     set_style()
 
@@ -671,7 +684,7 @@ def make_network_modularity(
 
 
 @chart("network/core_periphery")
-def make_network_core_periphery(*, title="Core / Periphery Structure"):
+def make_network_core_periphery(*, title="Core / Periphery Structure") -> Figure:
     """Adjacency matrix sorted by coreness: dense block = core, sparse fringe = rest."""
     set_style()
 
@@ -701,7 +714,7 @@ def make_network_core_periphery(*, title="Core / Periphery Structure"):
 @chart("network/components")
 def make_network_components(
     *, n=120, p=0.035, seed=42, title="Components, Isolates and the Giant Component"
-):
+) -> Figure:
     """Sparse G(n, p): component sizes, with the giant component in colour."""
     set_style()
 
@@ -730,7 +743,7 @@ def make_network_components(
 @chart("network/density")
 def make_network_density(
     *, n=14, ps=(0.1, 0.35, 1.0), seed=42, title="Graph Density D = 2m / n(n-1)"
-):
+) -> Figure:
     """Three graphs of equal order with increasing density."""
     set_style()
 
@@ -745,7 +758,7 @@ def make_network_density(
 
 
 @chart("network/reciprocity")
-def make_network_reciprocity(*, title="Reciprocity of a Directed Graph"):
+def make_network_reciprocity(*, title="Reciprocity of a Directed Graph") -> Figure:
     """Mutual arcs in red, one-way arcs in grey; R = mutual arcs / all arcs."""
     set_style()
 
@@ -789,7 +802,7 @@ def make_network_reciprocity(*, title="Reciprocity of a Directed Graph"):
 @chart("network/homophily")
 def make_network_homophily(
     *, n=60, p_same=0.14, p_diff=0.01, seed=42, title="Homophily and Assortativity"
-):
+) -> Figure:
     """Two equally sized groups: like-with-like edges raise the attribute correlation."""
     set_style()
 

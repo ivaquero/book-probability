@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.figure import Figure
 from scipy.special import expit as logistic
 
 from ._registry import chart
@@ -21,7 +22,7 @@ def make_func_logit_odds(
     odds_color="blue",
     logit_color="orange",
     title="Logit and Odds vs Probability",
-):
+) -> Figure:
     """Odds on a linear left axis, logit on a linear right axis."""
     set_style()
 
@@ -49,7 +50,9 @@ def make_func_logit_odds(
 
 
 @chart("funcs/sigmoid")
-def make_sigmoid(*, z_min=-8.0, z_max=8.0, z_num=50, color="blue", title="Sigmoid"):
+def make_sigmoid(
+    *, z_min=-8.0, z_max=8.0, z_num=50, color="blue", title="Sigmoid"
+) -> Figure:
     """Logistic (sigmoid) curve ``logistic(z) = 1 / (1 + exp(-z))``."""
     set_style()
 

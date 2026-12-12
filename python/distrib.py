@@ -7,6 +7,7 @@ from itertools import combinations, product
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import cm
+from matplotlib.figure import Figure
 from scipy import special, stats
 
 from ._registry import chart
@@ -54,7 +55,7 @@ def make_bern_pmf(
     x_stop=26,
     x_step=1,
     title="Bernoulli Distribution",
-):
+) -> Figure:
     """Bar chart of the analytic Bernoulli PMF for several ``p`` values."""
     set_style()
 
@@ -80,7 +81,7 @@ def make_beta_cdf(
     x_max=1,
     x_num=100,
     title="Beta Distribution",
-):
+) -> Figure:
     """CDF curves of the beta distribution for several ``(a, b)`` pairs."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -100,7 +101,7 @@ def make_beta_pdf(
     x_max=1,
     x_num=100,
     title="Beta Distribution",
-):
+) -> Figure:
     """PDF curves of the beta distribution for several ``(a, b)`` pairs."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -120,7 +121,7 @@ def make_bin_pmf(
     x_stop=21,
     x_step=1,
     title="Binomial Distribution",
-):
+) -> Figure:
     """Bar chart of the analytic binomial PMF over ``(n, p)`` combinations."""
     set_style()
 
@@ -139,7 +140,7 @@ def make_bin_pmf(
 @chart("distrib/categ_pmf")
 def make_categ_pmf(
     *, n_trials=100, p=(0.2, 0.1, 0.7), seed=42, title="Categorical Distribution"
-):
+) -> Figure:
     """Scatter of ``n_trials`` categorical samples for a fixed probability vector."""
     set_style()
 
@@ -172,7 +173,7 @@ def make_cauchy_pdf(
     x_max=10,
     x_num=100,
     title="Cauchy Distribution",
-):
+) -> Figure:
     """PDF curves of the Cauchy distribution for several ``loc`` values."""
     set_style()
 
@@ -198,7 +199,7 @@ def make_chi2_pdf(
     x_max=10,
     x_num=100,
     title="$χ^2$ Distribution",
-):
+) -> Figure:
     """Line and fill plot of the analytic chi-squared PDF for several ``df`` values."""
     set_style()
 
@@ -223,7 +224,7 @@ def make_dirichlet_pdf(
     n_exp=1200,
     seed=42,
     title="Dirichlet Distribution",
-):
+) -> Figure:
     """Line chart of sampled Dirichlet PDF values for several alpha vectors."""
     set_style()
 
@@ -284,7 +285,7 @@ def make_expon_cdf(
     x_max=10,
     x_num=100,
     title="Exponential Distribution",
-):
+) -> Figure:
     """CDF curves of the exponential distribution for several ``loc`` values."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -303,7 +304,7 @@ def make_expon_pdf(
     x_max=10,
     x_num=100,
     title="Exponential Distribution",
-):
+) -> Figure:
     """PDF curves of the exponential distribution for several ``loc`` values."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -323,7 +324,7 @@ def make_f_pdf(
     x_max=10,
     x_num=100,
     title="F Distribution",
-):
+) -> Figure:
     """Line and fill plot of the analytic F PDF for several ``(dfn, dfd)`` values."""
     set_style()
 
@@ -350,7 +351,7 @@ def make_gamma_cdf(
     x_max=10,
     x_num=100,
     title="Gamma Distribution",
-):
+) -> Figure:
     """CDF curves of the gamma distribution for several ``(a, scale)`` pairs."""
     set_style()
 
@@ -377,7 +378,7 @@ def make_gamma_pdf(
     x_max=10,
     x_num=100,
     title="Gamma Distribution",
-):
+) -> Figure:
     """PDF curves of the gamma distribution for several ``(a, scale)`` pairs."""
     set_style()
 
@@ -403,7 +404,7 @@ def make_geom_pmf(
     x_stop=26,
     x_step=1,
     title="Geometric Distribution",
-):
+) -> Figure:
     """Bar chart of the analytic geometric PMF for several ``p`` values."""
     set_style()
 
@@ -430,7 +431,7 @@ def make_hgeom_pmf(
     x_stop=26,
     x_step=1,
     title="Hypergeometric Distribution",
-):
+) -> Figure:
     """Bar chart of the analytic hypergeometric PMF for several parameter sets."""
     set_style()
 
@@ -457,7 +458,7 @@ def make_laplace_cdf(
     x_max=10,
     x_num=100,
     title="Laplace Distribution",
-):
+) -> Figure:
     """CDF curves of the Laplace distribution compared with a Gaussian."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -485,7 +486,7 @@ def make_laplace_pdf(
     x_max=10,
     x_num=100,
     title="Laplace Distribution",
-):
+) -> Figure:
     """PDF curves of the Laplace distribution compared with a Gaussian."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -503,7 +504,9 @@ def make_laplace_pdf(
 
 
 @chart("distrib/multinom_pmf")
-def make_multinom_pmf(*, n_trials_list=(20, 21, 22), title="Multinomial Distribution"):
+def make_multinom_pmf(
+    *, n_trials_list=(20, 21, 22), title="Multinomial Distribution"
+) -> Figure:
     """Scatter of analytic multinomial coefficients for several trial counts."""
     set_style()
 
@@ -545,7 +548,7 @@ def make_nbinom_pmf(
     x_stop=26,
     x_step=1,
     title="Negative Binomial Distribution",
-):
+) -> Figure:
     """Bar chart of the analytic negative binomial PMF for several parameter sets."""
     set_style()
 
@@ -572,7 +575,7 @@ def make_nhgeom_pmf(
     x_stop=26,
     x_step=1,
     title="Negative Hypergeometric Distribution",
-):
+) -> Figure:
     """Bar chart of the analytic negative hypergeometric PMF for several parameter sets."""
     set_style()
 
@@ -604,7 +607,7 @@ def make_norm3d(
     elev=40.0,
     azim=230,
     title="3D Normal Distribution",
-):
+) -> Figure:
     """3D surface of summed multivariate normal PDFs."""
     set_style()
 
@@ -656,7 +659,7 @@ def make_norm_cdf(
     x_max=10,
     x_num=100,
     title="Normal Distribution",
-):
+) -> Figure:
     """Overlaid normal CDF curves for several ``(loc, scale)`` pairs."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -681,7 +684,7 @@ def make_norm_log_pdf(
     xlim=(-0.5, 6.0),
     figsize=(8, 6),
     title="Log-Normal Distribution",
-):
+) -> Figure:
     """Side-by-side log-normal PDF on linear and log-transformed x axes."""
     set_style()
 
@@ -714,7 +717,7 @@ def make_norm_multi_pdf(
     yticks=(-5, 0, 5),
     figsize=(8, 6),
     title="Multivariate Normal Distribution",
-):
+) -> Figure:
     """Contour grid of bivariate normal PDFs over sigma and correlation values."""
     set_style()
 
@@ -764,7 +767,7 @@ def make_norm_pdf(
     x_max=10,
     x_num=100,
     title="Normal Distribution",
-):
+) -> Figure:
     """Overlaid normal PDF curves for several ``(loc, scale)`` pairs."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -787,7 +790,7 @@ def make_poisson_pmf(
     x_stop=26,
     x_step=1,
     title="Poisson Distribution",
-):
+) -> Figure:
     """Bar chart of the analytic Poisson PMF for several ``lambda`` values."""
     set_style()
 
@@ -813,7 +816,7 @@ def make_t_pdf(
     x_max=10,
     x_num=100,
     title="$t$ Distribution",
-):
+) -> Figure:
     """Line and fill plot of the analytic Student's t PDF for several ``df`` values."""
     set_style()
 
@@ -840,7 +843,7 @@ def make_unif_cdf(
     x_max=4,
     x_num=100,
     title="Uniform Distribution",
-):
+) -> Figure:
     """CDF curves of the uniform distribution for several ``(loc, scale)`` pairs."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -864,7 +867,7 @@ def make_unif_pdf(
     x_max=4,
     x_num=100,
     title="Uniform Distribution",
-):
+) -> Figure:
     """PDF curves of the uniform distribution for several ``(loc, scale)`` pairs."""
     X = np.linspace(x_min, x_max, x_num)
     curves = [
@@ -883,7 +886,7 @@ def make_unif_pdf(
 @chart("distrib/weibull_pdf")
 def make_weibull_pdf(
     *, ks=(0.5, 1, 5), x_start=0, x_stop=2.5, x_step=0.01, title="Weibull Distribution"
-):
+) -> Figure:
     """Line plot of the analytic Weibull (minimum) PDF for several ``c`` values."""
     set_style()
 
