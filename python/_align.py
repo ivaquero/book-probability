@@ -41,21 +41,59 @@ def chart_paths() -> dict[str, str]:
     }
 
 
+def _leading(key: str, name: str) -> int:
+    """Shared prefix length -- breaks difflib ties toward the real chart name."""
+    i = 0
+    while i < min(len(key), len(name)) and key[i] == name[i]:
+        i += 1
+    return i
+
+
 def _suggest(path: str, charts: dict[str, str]) -> str:
-    """Nearest chart id for a stale chapter reference (typo or old naming)."""
+    """Nearest chart id for a stale chapter reference (typo, hyphens, old folder).
+
+    Candidate keys go from the raw stem down to the bare chart name, because
+    ``images/distrib/distrib_caushy_pdf.png`` should match ``distrib/cauchy_pdf``
+    and ``images/trials/metric-sem.png`` should match ``metric/sem``.
+    """
     stem = pathlib.PurePosixPath(path).stem
-    topic = pathlib.PurePosixPath(path).parent.name
-    same_topic = {
-        cid.rsplit("/", 1)[-1]: cid for cid in charts if cid.startswith(f"{topic}/")
-    }
-    all_names = {cid.rsplit("/", 1)[-1]: cid for cid in charts}
-    guess = difflib.get_close_matches(stem, list(same_topic), n=1, cutoff=0.5)
-    if not guess:
-        guess = difflib.get_close_matches(stem, list(all_names), n=1, cutoff=0.7)
-    if not guess:
-        return ""
-    cid = same_topic.get(guess[0]) or all_names[guess[0]]
-    return f"closest chart {cid} -> {charts[cid]}"
+    by_name = {cid.rsplit("/", 1)[-1]: cid for cid in charts}
+
+    keys = []
+    for variant in (stem, stem.replace("-", "_")):
+        keys.append(variant)
+        keys.extend(
+            variant[len(topic) + 1 :]
+            for topic in _io.TOPICS
+            if variant.startswith(f"{topic}_")
+        )
+    specific_first = list(reversed(keys))
+
+    for key in specific_first:
+        if key in by_name:
+            return _hint(by_name[key], charts)
+    for key in specific_first:
+        cands = difflib.get_close_matches(key, list(by_name), n=5, cutoff=0.6)
+        if cands:
+            best = max(
+                cands,
+                key=lambda nm: (
+                    _leading(key, nm),
+                    difflib.SequenceMatcher(None, key, nm).ratio(),
+                ),
+            )
+            return _hint(by_name[best], charts)
+    for key in specific_first:  # last resort, and never for 1-3 char fragments
+        if len(key) < 4:
+            continue
+        for name, cid in by_name.items():
+            if name in key or key in name:
+                return _hint(cid, charts)
+    return ""
+
+
+def _hint(chart_id: str, charts: dict[str, str]) -> str:
+    return f"closest chart {chart_id} -> {charts[chart_id]}"
 
 
 def audit(root: str | pathlib.Path | None = None) -> dict[str, list[str]]:

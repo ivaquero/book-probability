@@ -9,7 +9,7 @@
 - 主线清晰：以「分布族 — 变换 — 极限」为骨架组织内容，尽量减少碎片化的公式罗列
 - 面向应用：末章「指数分布族」与共轭先验、充分统计量一起，为统计建模与机器学习提供概率基础
 
-> 说明：本仓库当前为纯 Typst 讲稿，尚未附带可运行的示例代码；正文中的分布/模拟图由外部绘图脚本生成后纳入 `images/`，数据表位于 `data/`。
+> 说明：正文中的分布/模拟图由仓库根的 `python/` 绘图包生成后纳入 `images/`（一图一函数、参数可覆盖、可整册重绘），数据表位于 `data/`。
 
 ## 内容结构
 
@@ -85,7 +85,21 @@ typst compile book-probability.typ book-probability.pdf
 
 详情见 [qooklet](https://github.com/ivaquero/typst-qooklet)
 
+## 绘图脚本
+
+正文插图由仓库根的 `python/` 包生成：**一个主题一个模块，一张图一个函数**，函数的关键字默认值就是书里那张图的参数（不再有第二份 TOML 配置）。
+
+- 依赖：`uv sync`（matplotlib / numpy / scipy / networkx，见 `pyproject.toml`）
+- 命名规则：`@chart("<topic>/<name>")` → `images/<topic>/<topic>_<name>.png`，唯一出处是 `python/_io.py`
+- 输出分辨率：`_io.DEFAULT_DPI = 150`，单次可用 `--dpi` 覆盖
+
 ## 约定规范
+
+### 插图
+
+- 图片路径一律由 chart id 推导（`images/<topic>/<topic>_<name>.png`），绘图脚本里不写死文件名
+- 加一张新图：在对应主题模块里写一个 `@chart("<topic>/<name>")` 的 `make_*` 函数，然后 `uv run python -m python.cli render <topic>/<name>`
+- 章节里引用图片只允许 `images/` 下的规范路径，提交前跑一次 `check`
 
 ### 记号
 
