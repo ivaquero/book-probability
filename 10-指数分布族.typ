@@ -218,8 +218,8 @@ $
 对参数求导
 
 $
-  grad_θ log Z(θ) = frac(1, Z(θ)) grad_θ Z(θ) & = frac(p(x|θ), hat(p)(x|θ) ∫ grad_θ hat(p)(x|θ)) dd(x) \
-                                              & = ∫ frac(p(x|θ), hat(p)(x|θ) grad_θ hat(p)(x|θ)) dd(x) \
+  grad_θ log Z(θ) = frac(1, Z(θ)) grad_θ Z(θ) & = frac(1, Z(θ)) ∫ grad_θ hat(p)(x|θ) dd(x) \
+                                              & = ∫ frac(p(x|θ), hat(p)(x|θ)) grad_θ hat(p)(x|θ) dd(x) \
                                               & = E_p(x|θ)(grad_θ log hat(p)(x|θ))
 $
 
@@ -236,7 +236,7 @@ $
 抽样得到$hat(x)_(1 - m) ∼ p_("model")(x|θ^t)$，则
 
 $
-  θ^(t + 1) = θ^t + η(sum_(i=1)^m grad_θ log hat(p)(x_i|θ^t)) - sum_(i=1)^m grad_θ log hat(p)(hat(x)_i|θ^t)
+  θ^(t + 1) = θ^t + η (sum_(i=1)^m grad_θ log hat(p)(x_i|θ^t) - sum_(i=1)^m grad_θ log hat(p)(hat(x)_i|θ^t))
 $
 
 这个算法称为基于 MCMC 抽样的梯度上升。每次通过抽样得到的样本称为幻想粒子，若这些粒子区域的概率高于实际分布，则最大化参数的结果就是降低这些部分的概率。MCMC 算法的细节此处不展开，只给出结果。
@@ -253,7 +253,7 @@ $ p(x|θ) = frac(1, sqrt(2pi) σ) exp(-frac((x - μ)^2, 2σ^2)) $
 $
   1 / sqrt(2pi σ^2) exp(-frac(1, 2σ^2)(x^2 - 2μ x + μ^2)) \
   ⇓\
-  exp(log(2pi σ^2))^(-1 / 2) exp(-frac(1, 2σ^2) mat(-2μ, 1) mat(x; x^2) - frac(μ^2, 2σ^2))
+  (2pi σ^2)^(-1 / 2) exp(-frac(1, 2σ^2) mat(-2μ, 1) mat(x; x^2) - frac(μ^2, 2σ^2))
 $
 
 观察得到
@@ -263,6 +263,8 @@ $ η = mat(μ / σ^2; -frac(1, 2σ^2)) = mat(η_1; η_2) $
 于是
 
 $ A(η) = -frac(η_1^2, 4 η_2) + 1 / 2 log(-pi / η_2) $
+
+这里的$A(η)$与本章末尾表中 Gaussian 行给出的并不相同：上面把常数因子$1 / sqrt(2pi)$一并吸收进指数，相当于取$h(x) = 1$；表中则取$h(x) = 1 / sqrt(2pi)$，两个$A(η)$相差$1 / 2 log (2pi)$。$h(x)$与$A(η)$必须成对选取，换一处就得换另一处。
 
 #figure(
   table(

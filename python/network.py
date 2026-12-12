@@ -549,6 +549,8 @@ def make_network_transitivity(*, title="Transitivity: Closed versus Open Triples
     closed_g = nx.complete_graph(3)
     n_tri = sum(nx.triangles(open_g).values()) // 3
     n_triples = sum(d * (d - 1) // 2 for _, d in open_g.degree())
+    c_tri = sum(nx.triangles(closed_g).values()) // 3
+    c_triples = sum(d * (d - 1) // 2 for _, d in closed_g.degree())
 
     fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(9, 4))
     _draw(
@@ -563,8 +565,11 @@ def make_network_transitivity(*, title="Transitivity: Closed versus Open Triples
     _draw(
         closed_g, ax1, pos=nx.circular_layout(closed_g), size=420, color="C2", cmap=None
     )
-    ax1.set(title="one closed triple\ntransitivity = 1")
+    ax1.set(
+        title=f"{c_triples} triples, {c_tri} triangle\ntransitivity = 1"
+    )
     fig.suptitle(title)
+    fig.subplots_adjust(top=0.80)
     return fig
 
 
@@ -734,6 +739,7 @@ def make_network_density(
         _draw(g, ax, pos=nx.spring_layout(g, seed=seed), size=110, labels=False)
         ax.set(title=f"p = {p}: D = {nx.density(g):.2f}, m = {g.number_of_edges()}")
     fig.suptitle(title)
+    fig.subplots_adjust(top=0.78)
     return fig
 
 

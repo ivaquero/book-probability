@@ -181,16 +181,16 @@ CLT 是一个渐近的结果，它告诉我们当$n → ∞$时的$macron(X_n)$�
 ]
 
 #definition[
-  设${X_n}$和${x_0}$是 CDF 分别为${F_n (⋅)}$和${F_0 (⋅)}$的随机变量序列，若在$F_0(x)$连续处，$∀x ∈ ℝ$，有
+  设随机变量序列${X_n}$与随机变量$X_0$的 CDF 分别为$F_n (⋅)$和$F_0 (⋅)$，若在$F_0$的每个连续点处都有
   $ lim_(n → ∞) F_n(x) = F_0(x) $
 
-  则称${X_n}$依分布收敛（convergence in distribution）于${x_0}$，记为$X_n limits(→)^d x_0$，意味着$X_n$的 CDF 越来越接近$x_0$的 CDF（随机变量的 PDF 并不总存在）。
+  则称${X_n}$依分布收敛（convergence in distribution）于$X_0$，记为$X_n limits(→)^d X_0$，意味着$X_n$的 CDF 越来越接近$X_0$的 CDF（随机变量的 PDF 并不总存在）。
 
   CLT 就是依分布收敛。
 ]
 
 #tip[
-  CLT 要求的均值和方差是有限的，WLLN 也是基于同样的条件。然而，凡事总有例外，Cauchy 分布没有均值和方差，因此其既不服从 LLN，也不服从 CLT。无论$n$多大，$n$个 Cauchy 分布的样本均值仍是 Cauchy 分布。
+  CLT 要求均值与方差都有限，WLLN 的条件则更弱——辛钦那条只需期望有限（定理 155），方差可以不存在。然而凡事总有例外，Cauchy 分布连均值都不存在，因此既不服从 WLLN，也不服从 CLT。无论$n$多大，$n$个 Cauchy 分布的样本均值仍是 Cauchy 分布。
 ]
 
 = 抽样分布
