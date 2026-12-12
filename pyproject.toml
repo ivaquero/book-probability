@@ -14,6 +14,7 @@ dependencies = [
 [dependency-groups]
 dev = [
   "ruff>=0.14",
+  "ty>=0.0.1a1",
 ]
 
 # 图脚本从仓库根运行（python -m python.cli ...），不作为发行包安装

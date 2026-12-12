@@ -19,7 +19,7 @@ import re
 from . import _io
 from ._render import load_all
 
-_IMAGE_RE = re.compile(r'image\("(?P<path>images/[^"]+\.png)"')
+_IMAGE_RE = re.compile(r'#?image\(\s*["\'](?P<path>images/[^"\']+\.png)["\']')
 
 
 def chapter_references(root: str | pathlib.Path | None = None) -> dict[str, list[str]]:
@@ -32,11 +32,12 @@ def chapter_references(root: str | pathlib.Path | None = None) -> dict[str, list
     return found
 
 
-def chart_paths() -> dict[str, str]:
-    """``{chart_id: "images/<topic>/<topic>_<name>.png"}`` relative to the repo."""
-    base = _io.IMAGES_ROOT.parent
+def chart_paths(root: str | pathlib.Path | None = None) -> dict[str, str]:
+    """``{chart_id: "images/<topic>/<topic>_<name>.png"}`` relative to the repo root."""
+    base = pathlib.Path(root) if root is not None else _io.IMAGES_ROOT.parent
+    images = base / "images"
     return {
-        chart_id: _io.image_path(chart_id).relative_to(base).as_posix()
+        chart_id: _io.image_path(chart_id, root=images).relative_to(base).as_posix()
         for chart_id in sorted(load_all())
     }
 
@@ -104,12 +105,12 @@ def audit(root: str | pathlib.Path | None = None) -> dict[str, list[str]]:
     """
     base = pathlib.Path(root) if root is not None else _io.IMAGES_ROOT.parent
     refs = chapter_references(base)
-    charts = chart_paths()
+    charts = chart_paths(base)
     by_path: dict[str, str] = {v: k for k, v in charts.items()}
 
     on_disk = {
         p.relative_to(base).as_posix()
-        for p in _io.IMAGES_ROOT.rglob("*.png")
+        for p in (base / "images").rglob("*.png")
         if p.is_file()
     }
 

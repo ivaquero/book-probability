@@ -19,7 +19,7 @@ class Gaussian(NamedTuple):
     var: float
 
     def __repr__(self):
-        return f"N(μ={self.mean:.3f}, σ²={self.var**2:.3f})"
+        return f"N(μ={self.mean:.3f}, σ²={self.var:.3f})"
 
 
 def gaussian_product(g1: Gaussian, g2: Gaussian) -> Gaussian:

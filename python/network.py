@@ -8,6 +8,7 @@ blockmodels, modularity, components, reciprocity and homophily.
 from __future__ import annotations
 
 import itertools
+from typing import cast
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -137,7 +138,9 @@ def make_network_er_degree(
     ks = np.arange(0, max(int(degs.max()), mean_degree * 3) + 1)
 
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.hist(degs, bins=np.arange(-0.5, ks[-1] + 1.5), density=True, label="empirical")
+    ax.hist(
+        degs, bins=list(np.arange(-0.5, ks[-1] + 1.5)), density=True, label="empirical"
+    )
     ax.plot(ks, poisson.pmf(ks, (n - 1) * p), "o-", ms=4, label="Poisson((n-1)p)")
     mean_deg = degs.mean()
     ax.axvline(
@@ -565,9 +568,7 @@ def make_network_transitivity(*, title="Transitivity: Closed versus Open Triples
     _draw(
         closed_g, ax1, pos=nx.circular_layout(closed_g), size=420, color="C2", cmap=None
     )
-    ax1.set(
-        title=f"{c_triples} triples, {c_tri} triangle\ntransitivity = 1"
-    )
+    ax1.set(title=f"{c_triples} triples, {c_tri} triangle\ntransitivity = 1")
     fig.suptitle(title)
     fig.subplots_adjust(top=0.80)
     return fig
@@ -706,7 +707,7 @@ def make_network_components(
 
     g = nx.gnp_random_graph(n, p, seed=seed)
     comps = sorted(nx.connected_components(g), key=len, reverse=True)
-    giant = comps[0]
+    giant: set = set(cast("set", comps[0]))
     isolates = [v for v in g if g.degree(v) == 0]
 
     fig, ax = plt.subplots(figsize=(6.8, 5.4))

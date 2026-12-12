@@ -19,16 +19,23 @@ IMAGES_ROOT = pathlib.Path(__file__).resolve().parent.parent / "images"
 
 DEFAULT_DPI = 150
 
-TOPICS = (
-    "distrib",
-    "funcs",
-    "fractals",
-    "graphs",
-    "metric",
-    "network",
-    "physics",
-    "trials",
-)
+
+def _discover_topics() -> tuple[str, ...]:
+    """Topic names = public ``python/<topic>.py`` modules, sorted.
+
+    A module counts as a topic when it exports at least one ``@chart``; discovery
+    here stays name-based (no import) to avoid a cycle with ``_render``.
+    """
+    here = pathlib.Path(__file__).resolve().parent
+    names = (
+        p.stem
+        for p in here.glob("*.py")
+        if not p.name.startswith("_") and p.name != "cli.py"
+    )
+    return tuple(sorted(names))
+
+
+TOPICS = _discover_topics()
 
 
 def split_chart_id(chart_id: str) -> tuple[str, str]:

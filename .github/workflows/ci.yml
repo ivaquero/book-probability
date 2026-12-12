@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Format check
+        run: uv run ruff format --check python/ tests/
+      - name: Lint
+        run: uv run ruff check --no-fix python/ tests/
+      - name: Type check
+        run: uv run ty check python/
+      - name: Smoke tests
+        run: uv run python -m unittest discover -s tests -v
+      - name: Assets / chapters / registry agree
+        run: uv run python -m python.cli check
+
+  typst:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: "0.15.1"
+      - name: Compile book
+        run: typst compile book-probability.typ /tmp/book-probability.pdf

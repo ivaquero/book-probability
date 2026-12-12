@@ -44,16 +44,18 @@ def plot_3d_covariance(ax, mean, cov, std=1.0, color=None, alpha=1.0, N=60, **kw
     y = np.outer(np.sin(u), np.sin(v)) * radii[1]
     z = np.outer(np.ones_like(u), np.cos(v)) * radii[2]
 
-    # rotate data with eigenvector and center on mu
+    # Rotate the ellipsoid into the eigenbasis and recentre on mu.
+    # ``np.kron`` expands each axis coordinate by the corresponding eigenvector
+    # component; the three (N*3, N) blocks are then the x / y / z coordinates.
     a = np.kron(eigvec[:, 0], x)
     b = np.kron(eigvec[:, 1], y)
     c = np.kron(eigvec[:, 2], z)
 
     data = a + b + c
-    N = data.shape[0]
-    x = data[:, 0:N] + mean[0]
-    y = data[:, N : N * 2] + mean[1]
-    z = data[:, N * 2 :] + mean[2]
+    M = data.shape[0]
+    x = data[:, 0:M] + mean[0]
+    y = data[:, M : M * 2] + mean[1]
+    z = data[:, M * 2 :] + mean[2]
 
     ax.plot_surface(
         x, y, z, rstride=3, cstride=3, linewidth=0.1, alpha=alpha, color=color, **kwargs
@@ -70,24 +72,21 @@ def plot_3d_covariance(ax, mean, cov, std=1.0, color=None, alpha=1.0, N=60, **kw
     )
 
 
-def plot_cov3d_scatter(ax, mean, cov, count=1000, grid=40, rng=None):
-    # get orientation, width, height of covariance ellipse
+def _cov_grid(mean, cov, grid):
+    """Meshgrid spanning 3 sigma of a covariance ellipse, with its plot bounds."""
     o, w, h = covariance_ellipse(cov, 3)
-    # rotate width and height to x, y axis
     wx = abs(w * math.cos(o) + h * math.sin(o)) * 1.2
     wy = abs(h * math.cos(o) - w * math.sin(o)) * 1.2
-
-    # decentered
-    w = max(wx, wy)
-    minx = mean[0] - w
-    maxx = mean[0] + w
-    miny = mean[1] - w
-    maxy = mean[1] + w
-
+    extent = max(wx, wy)
+    minx, maxx = mean[0] - extent, mean[0] + extent
+    miny, maxy = mean[1] - extent, mean[1] + extent
     xs = np.arange(minx, maxx, (maxx - minx) / grid)
     ys = np.arange(miny, maxy, (maxy - miny) / grid)
-    xv, yv = np.meshgrid(xs, ys)
+    return *np.meshgrid(xs, ys), minx, maxy
 
+
+def plot_cov3d_scatter(ax, mean, cov, count=1000, grid=40, rng=None):
+    xv, yv, minx, maxy = _cov_grid(mean, cov, grid)
     multinorm = stats.multivariate_normal(mean, cov)
     x, y = multinorm.rvs(size=count, random_state=rng).T
 
@@ -123,23 +122,7 @@ def plot_cov3d_scatter(ax, mean, cov, count=1000, grid=40, rng=None):
 
 
 def plot_cov3d_surface(ax, mean, cov, grid=40):
-    # get orientation, width, height of covariance ellipse
-    o, w, h = covariance_ellipse(cov, 3)
-    # rotate width and height to x, y axis
-    wx = abs(w * math.cos(o) + h * math.sin(o)) * 1.2
-    wy = abs(h * math.cos(o) - w * math.sin(o)) * 1.2
-
-    # decentered
-    w = max(wx, wy)
-    minx = mean[0] - w
-    maxx = mean[0] + w
-    miny = mean[1] - w
-    maxy = mean[1] + w
-
-    xs = np.arange(minx, maxx, (maxx - minx) / grid)
-    ys = np.arange(miny, maxy, (maxy - miny) / grid)
-    xv, yv = np.meshgrid(xs, ys)
-
+    xv, yv, _, _ = _cov_grid(mean, cov, grid)
     multinorm = stats.multivariate_normal(mean, cov)
 
     zs = np.array(
@@ -172,7 +155,6 @@ def plot_cov_ellipse(
     stds=None,
     show_semiaxis=False,
     show_center=True,
-    angle=1,
     edgecolor="darkslateblue",
     facecolor="green",
     alpha=0.2,

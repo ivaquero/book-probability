@@ -90,7 +90,6 @@ def shortest_path_dijkstra(g, source):
     """Level-sweeping shortest distances from ``source`` for unit-weight edges.
 
     A fast alternative to ``nx.shortest_path_length`` on unweighted graphs.
-    Rescued from former ``graphs/dijkstra.py``.
     """
     new_dist = 0
     dist = {}
@@ -107,10 +106,7 @@ def shortest_path_dijkstra(g, source):
 
 
 def reachable_nodes_bfs(g, start):
-    """Every node reachable from ``start`` via a level-order BFS. O(n + m).
-
-    Rescued from former ``graphs/path_bfs.py``.
-    """
+    """Every node reachable from ``start`` via a level-order BFS. O(n + m)."""
     seen = set()
     nextlevel = {start}
     while nextlevel:
@@ -124,10 +120,7 @@ def reachable_nodes_bfs(g, start):
 
 
 def reachable_nodes(g, start, directed=False):
-    """Depth-first set of nodes reachable from ``start`` (optionally directed).
-
-    Rescued from former ``graphs/metric_connection.py``.
-    """
+    """Depth-first set of nodes reachable from ``start`` (optionally directed)."""
     seen = set()
     stack = [start]
     while stack:
@@ -197,9 +190,8 @@ def make_random_graph(n, p, rng):
 def sample_path_lengths(g, rng, trials=1000):
     """Shortest-path lengths for ``trials`` random node pairs (seeded ``rng``).
 
-    Rescued from former ``graphs/graph_ws_model.py``. Precomputes one BFS
-    distance map per source, then samples pairs and filters out self-pairs and
-    unreachable pairs (dict membership instead of try/except).
+    Precomputes one BFS distance map per source, then samples pairs and filters
+    out self-pairs and unreachable pairs (dict membership instead of try/except).
     """
     nodes = list(g)
     if len(nodes) < 2:

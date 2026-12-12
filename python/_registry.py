@@ -14,6 +14,11 @@ from ._io import image_path, split_chart_id
 REGISTRY: dict[str, Callable] = {}
 
 
+def reset_registry() -> None:
+    """Clear all registrations. Intended for isolated tests only."""
+    REGISTRY.clear()
+
+
 def chart(chart_id: str):
     """Bind ``chart_id`` (``"<topic>/<name>"``) to a make-function.
 
@@ -27,8 +32,10 @@ def chart(chart_id: str):
             msg = f"chart id {chart_id!r} registered twice"
             raise ValueError(msg)
         REGISTRY[chart_id] = func
-        func.chart_id = chart_id
-        func.image_path = image_path(chart_id)
+        # setattr keeps the type checker happy: these attributes are added to
+        # the function at runtime, not declared on Callable.
+        setattr(func, "chart_id", chart_id)  # noqa: B010
+        setattr(func, "image_path", image_path(chart_id))  # noqa: B010
         return func
 
     return decorator

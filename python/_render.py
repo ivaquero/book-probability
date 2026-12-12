@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import inspect
 import pathlib
+from collections.abc import Callable
 
 from . import _io
 from ._io import TOPICS, image_path, save
@@ -18,18 +19,23 @@ from ._registry import REGISTRY
 _LOADED: set[str] = set()
 
 
+def reset_loaded() -> None:
+    """Forget which topic modules were imported. Intended for isolated tests only."""
+    _LOADED.clear()
+
+
 def load_topic(topic: str) -> None:
     """Import ``python/<topic>.py`` so its ``@chart`` decorators register."""
     if topic in _LOADED:
         return
     if topic not in TOPICS:
         msg = f"unknown topic {topic!r}; expected one of {TOPICS}"
-        raise KeyError(msg)
+        raise ValueError(msg)
     importlib.import_module(f".{topic}", __package__)
     _LOADED.add(topic)
 
 
-def load_all() -> dict[str, object]:
+def load_all() -> dict[str, Callable]:
     """Import every topic module and return the populated registry."""
     for topic in TOPICS:
         load_topic(topic)
@@ -74,14 +80,14 @@ def render(
     load_topic(topics_of(chart_id))
     if chart_id not in REGISTRY:
         msg = f"no chart registered as {chart_id!r}"
-        raise KeyError(msg)
+        raise ValueError(msg)
     func = REGISTRY[chart_id]
 
     allowed = params_of(chart_id)
     for key in overrides or {}:
         if key not in allowed:
             msg = f"{chart_id} has no parameter {key!r}; available: {', '.join(sorted(allowed))}"
-            raise KeyError(msg)
+            raise ValueError(msg)
 
     fig = func(**(overrides or {}))
     target = pathlib.Path(out) if out else image_path(chart_id, root=root)

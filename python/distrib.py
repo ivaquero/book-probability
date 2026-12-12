@@ -12,6 +12,36 @@ from scipy import special, stats
 from ._registry import chart
 from ._style import set_style
 
+# ---------------------------------------------------------------- helpers --
+
+
+def _curve_chart(X, curves, *, ylabel, title, fill=False, legend_loc=None, extra=None):
+    """Draw labelled curves on one axis; each curve is ``(y, label, plot_kwargs)``.
+
+    ``extra`` is an optional ``(ax) -> None`` callback for reference curves
+    (e.g. the Gaussian overlay in the Laplace charts) drawn after the family.
+    Keeping the series explicit preserves each ``make_*`` signature, which is
+    what ``params_of`` reads to expose --set overrides.
+    """
+    set_style()
+    fig, ax = plt.subplots()
+    for y, label, kw in curves:
+        ax.plot(X, y, label=label, **kw)
+        if fill:
+            if "color" in kw:
+                ax.fill_between(X, y, color=kw["color"], alpha=0.25)
+            else:
+                ax.fill_between(X, y, alpha=0.25)
+    if extra is not None:
+        extra(ax)
+    ax.set(xlabel="X", ylabel=ylabel, title=title)
+    if legend_loc is None:
+        ax.legend()
+    else:
+        ax.legend(loc=legend_loc)
+    return fig
+
+
 # ---------------------------------------------------------------- charts --
 
 
@@ -52,19 +82,12 @@ def make_beta_cdf(
     title="Beta Distribution",
 ):
     """CDF curves of the beta distribution for several ``(a, b)`` pairs."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for a, b, alpha in zip(a_params, b_params, alphas, strict=True):
-        y = stats.beta(a, b).cdf(X)
-        ax.plot(X, y, label=f"a = {a:2.1f}, b = {b:2.1f}", alpha=alpha)
-        ax.fill_between(X, y, alpha=0.25)
-
-    ax.set(xlabel="X", ylabel="CDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (stats.beta(a, b).cdf(X), f"a = {a:2.1f}, b = {b:2.1f}", {"alpha": alpha})
+        for a, b, alpha in zip(a_params, b_params, alphas, strict=True)
+    ]
+    return _curve_chart(X, curves, ylabel="CDF(X)", title=title, fill=True)
 
 
 @chart("distrib/beta_pdf")
@@ -79,19 +102,12 @@ def make_beta_pdf(
     title="Beta Distribution",
 ):
     """PDF curves of the beta distribution for several ``(a, b)`` pairs."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for a, b, alpha in zip(a_params, b_params, alphas, strict=True):
-        y = stats.beta(a, b).pdf(X)
-        ax.plot(X, y, label=f"a = {a:2.1f}, b = {b:2.1f}", alpha=alpha)
-        ax.fill_between(X, y, alpha=0.25)
-
-    ax.set(xlabel="X", ylabel="PDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (stats.beta(a, b).pdf(X), f"a = {a:2.1f}, b = {b:2.1f}", {"alpha": alpha})
+        for a, b, alpha in zip(a_params, b_params, alphas, strict=True)
+    ]
+    return _curve_chart(X, curves, ylabel="PDF(X)", title=title, fill=True)
 
 
 @chart("distrib/bin_pmf")
@@ -165,7 +181,7 @@ def make_cauchy_pdf(
 
     for loc, color, alpha in zip(locs, colors, alphas, strict=True):
         y = stats.cauchy.pdf(X, loc=loc)
-        ax.plot(X, y, label=f"n={loc}", color=color, alpha=alpha)
+        ax.plot(X, y, label=f"loc={loc}", color=color, alpha=alpha)
         ax.fill_between(X, y, color=color, alpha=0.25)
 
     ax.set(xlabel="X", ylabel="PDF(X)", title=title)
@@ -230,9 +246,9 @@ def make_dirichlet_pdf(
             / special.gamma(sum(α))
         )
 
-    def dirichlet(x, α, n_trails):
+    def dirichlet(x, α, n_trials):
         """
-        :param x: list of [x[1,...,K], x[1,...,K], ...], shape is (n_trial, K)
+        :param x: list of [x[1,...,K], x[1,...,K], ...], shape is (n_trials, K)
         """
         c = 1 / beta_function(α)
         y = []
@@ -240,7 +256,7 @@ def make_dirichlet_pdf(
             prods = [xi ** (ai - 1) for xi, ai in zip(xn, α, strict=True)]
             y.append(np.prod(prods, initial=c))
 
-        x = np.arange(n_trails)
+        x = np.arange(n_trials)
         return x, y, np.mean(y), np.std(y)
 
     # Draw the simplex samples once; scoring the same points under each alpha
@@ -251,7 +267,7 @@ def make_dirichlet_pdf(
     fig, ax = plt.subplots()
     for ls, alpha in zip(alpha_lists, alphas, strict=True):
         α = np.array(ls)
-        x, y, _, _ = dirichlet(samples, α, n_trails=n_exp)
+        x, y, _, _ = dirichlet(samples, α, n_trials=n_exp)
         ax.plot(x, y, label=f"$α=({ls[0]}, {ls[1]}, {ls[2]})$", alpha=alpha)
 
     ax.set(title=title)
@@ -270,19 +286,12 @@ def make_expon_cdf(
     title="Exponential Distribution",
 ):
     """CDF curves of the exponential distribution for several ``loc`` values."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for loc, alpha in zip(locs, alphas, strict=True):
-        y = stats.expon.cdf(X, loc=loc)
-        ax.plot(X, y, label=f"n={loc}", alpha=alpha)
-        # ax.fill_between(X, y, alpha=0.25)
-
-    ax.set(xlabel="X", ylabel="CDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (stats.expon.cdf(X, loc=loc), f"loc={loc}", {"alpha": alpha})
+        for loc, alpha in zip(locs, alphas, strict=True)
+    ]
+    return _curve_chart(X, curves, ylabel="CDF(X)", title=title)
 
 
 @chart("distrib/expon_pdf")
@@ -296,19 +305,12 @@ def make_expon_pdf(
     title="Exponential Distribution",
 ):
     """PDF curves of the exponential distribution for several ``loc`` values."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for loc, alpha in zip(locs, alphas, strict=True):
-        y = stats.expon.pdf(X, loc=loc)
-        ax.plot(X, y, label=f"n={loc}", alpha=alpha)
-        ax.fill_between(X, y, alpha=0.25)
-
-    ax.set(xlabel="X", ylabel="PDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (stats.expon.pdf(X, loc=loc), f"loc={loc}", {"alpha": alpha})
+        for loc, alpha in zip(locs, alphas, strict=True)
+    ]
+    return _curve_chart(X, curves, ylabel="PDF(X)", title=title, fill=True)
 
 
 @chart("distrib/f_pdf")
@@ -333,7 +335,7 @@ def make_f_pdf(
         ax.plot(X, y, label=f"n1={loc}, n2={loc2}", alpha=alpha)
         ax.fill_between(X, y, alpha=0.25)
 
-    ax.set(xlabel="X", ylabel="PMF(X)", title=title)
+    ax.set(xlabel="X", ylabel="PDF(X)", title=title)
     ax.legend()
     return fig
 
@@ -360,7 +362,7 @@ def make_gamma_cdf(
         ax.plot(X, y, label=f"a = {a:.1f}, λ = {lam:.1f}", alpha=alpha)
         ax.fill_between(X, y, alpha=0.25)
 
-    ax.set(xlabel="X", ylabel="PDF(X)", title=title)
+    ax.set(xlabel="X", ylabel="CDF(X)", title=title)
     ax.legend()
     return fig
 
@@ -427,7 +429,7 @@ def make_hgeom_pmf(
     x_start=0,
     x_stop=26,
     x_step=1,
-    title="Hypergeomic Distribution",
+    title="Hypergeometric Distribution",
 ):
     """Bar chart of the analytic hypergeometric PMF for several parameter sets."""
     set_style()
@@ -457,21 +459,19 @@ def make_laplace_cdf(
     title="Laplace Distribution",
 ):
     """CDF curves of the Laplace distribution compared with a Gaussian."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True):
-        y = stats.laplace(loc=loc, scale=scale).cdf(X)
-        ax.plot(X, y, label=f"μ={loc}, σ={scale}", color=color, alpha=alpha)
-        # ax.fill_between(X, y, color=color, alpha=0.25)
-
-    ax.plot(X, stats.norm.cdf(X), label="Gaussian", color="red", alpha=0.8)
-
-    ax.set(xlabel="X", ylabel="CDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (
+            stats.laplace(loc=loc, scale=scale).cdf(X),
+            f"μ={loc}, σ={scale}",
+            {"color": color, "alpha": alpha},
+        )
+        for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True)
+    ]
+    extra = lambda ax: ax.plot(  # noqa: E731
+        X, stats.norm.cdf(X), label="Gaussian", color="red", alpha=0.8
+    )
+    return _curve_chart(X, curves, ylabel="CDF(X)", title=title, extra=extra)
 
 
 @chart("distrib/laplace_pdf")
@@ -487,21 +487,19 @@ def make_laplace_pdf(
     title="Laplace Distribution",
 ):
     """PDF curves of the Laplace distribution compared with a Gaussian."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True):
-        y = stats.laplace(loc=loc, scale=scale).pdf(X)
-        ax.plot(X, y, label=f"μ={loc}, σ={scale}", color=color, alpha=alpha)
-        ax.fill_between(X, y, color=color, alpha=0.25)
-
-    ax.plot(X, stats.norm.pdf(X), label="Gaussian", color="red", alpha=0.8)
-
-    ax.set(xlabel="X", ylabel="PDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (
+            stats.laplace(loc=loc, scale=scale).pdf(X),
+            f"μ={loc}, σ={scale}",
+            {"color": color, "alpha": alpha},
+        )
+        for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True)
+    ]
+    extra = lambda ax: ax.plot(  # noqa: E731
+        X, stats.norm.pdf(X), label="Gaussian", color="red", alpha=0.8
+    )
+    return _curve_chart(X, curves, ylabel="PDF(X)", title=title, fill=True, extra=extra)
 
 
 @chart("distrib/multinom_pmf")
@@ -573,7 +571,7 @@ def make_nhgeom_pmf(
     x_start=0,
     x_stop=26,
     x_step=1,
-    title="Negative Hypergeomic Distribution",
+    title="Negative Hypergeometric Distribution",
 ):
     """Bar chart of the analytic negative hypergeometric PMF for several parameter sets."""
     set_style()
@@ -660,19 +658,16 @@ def make_norm_cdf(
     title="Normal Distribution",
 ):
     """Overlaid normal CDF curves for several ``(loc, scale)`` pairs."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True):
-        y = stats.norm(loc=loc, scale=scale).cdf(X)
-        ax.plot(X, y, label=f"μ={loc}, σ={scale}", color=color, alpha=alpha)
-        # ax.fill_between(X, y, color=color, alpha=0.25)
-
-    ax.set(xlabel="X", ylabel="CDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (
+            stats.norm(loc=loc, scale=scale).cdf(X),
+            f"μ={loc}, σ={scale}",
+            {"color": color, "alpha": alpha},
+        )
+        for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True)
+    ]
+    return _curve_chart(X, curves, ylabel="CDF(X)", title=title)
 
 
 @chart("distrib/norm_log_pdf")
@@ -771,19 +766,16 @@ def make_norm_pdf(
     title="Normal Distribution",
 ):
     """Overlaid normal PDF curves for several ``(loc, scale)`` pairs."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True):
-        y = stats.norm(loc=loc, scale=scale).pdf(X)
-        ax.plot(X, y, label=f"μ={loc}, σ={scale}", color=color, alpha=alpha)
-        ax.fill_between(X, y, color=color, alpha=0.25)
-
-    ax.set(xlabel="X", ylabel="PDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (
+            stats.norm(loc=loc, scale=scale).pdf(X),
+            f"μ={loc}, σ={scale}",
+            {"color": color, "alpha": alpha},
+        )
+        for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True)
+    ]
+    return _curve_chart(X, curves, ylabel="PDF(X)", title=title, fill=True)
 
 
 @chart("distrib/poisson_pmf")
@@ -850,19 +842,16 @@ def make_unif_cdf(
     title="Uniform Distribution",
 ):
     """CDF curves of the uniform distribution for several ``(loc, scale)`` pairs."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for loc, scale, alpha in zip(locs, scales, alphas, strict=True):
-        y = stats.uniform(loc=loc, scale=scale).cdf(X)
-        ax.plot(X, y, label=f"loc={loc}, scale={scale}", alpha=alpha)
-        # ax.fill_between(X, y, alpha=0.25)
-
-    ax.set(xlabel="X", ylabel="CDF(X)", title=title)
-    ax.legend()
-    return fig
+    curves = [
+        (
+            stats.uniform(loc=loc, scale=scale).cdf(X),
+            f"loc={loc}, scale={scale}",
+            {"alpha": alpha},
+        )
+        for loc, scale, alpha in zip(locs, scales, alphas, strict=True)
+    ]
+    return _curve_chart(X, curves, ylabel="CDF(X)", title=title)
 
 
 @chart("distrib/unif_pdf")
@@ -877,19 +866,18 @@ def make_unif_pdf(
     title="Uniform Distribution",
 ):
     """PDF curves of the uniform distribution for several ``(loc, scale)`` pairs."""
-    set_style()
-
     X = np.linspace(x_min, x_max, x_num)
-    fig, ax = plt.subplots()
-
-    for loc, scale, alpha in zip(locs, scales, alphas, strict=True):
-        y = stats.uniform(loc=loc, scale=scale).pdf(X)
-        ax.plot(X, y, label=f"loc={loc}, scale={scale}", alpha=alpha)
-        ax.fill_between(X, y, alpha=0.25)
-
-    ax.set(xlabel="X", ylabel="PDF(X)", title=title)
-    ax.legend(loc="upper left")
-    return fig
+    curves = [
+        (
+            stats.uniform(loc=loc, scale=scale).pdf(X),
+            f"loc={loc}, scale={scale}",
+            {"alpha": alpha},
+        )
+        for loc, scale, alpha in zip(locs, scales, alphas, strict=True)
+    ]
+    return _curve_chart(
+        X, curves, ylabel="PDF(X)", title=title, fill=True, legend_loc="upper left"
+    )
 
 
 @chart("distrib/weibull_pdf")
