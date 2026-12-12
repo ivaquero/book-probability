@@ -110,7 +110,7 @@ $
 ]
 
 #figure(
-  image("images/trials/theo-lln.png", width: 50%),
+  image("images/trials/trials_lln.png", width: 50%),
   caption: "大数定律",
 )
 
@@ -256,7 +256,7 @@ $ frac((n-1) S_n^2, σ^2) ∼ χ^2_(n-1) $
     caption: "t 分布 PDF",
   ),
   figure(
-    image("images/distrib/distrib_caushy_pdf.png", width: 90%),
+    image("images/distrib/distrib_cauchy_pdf.png", width: 90%),
     caption: "Cauchy 分布 PDF",
   ),
   columns: (200pt,) * 2,

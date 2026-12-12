@@ -73,7 +73,7 @@ $
 两次掷骰子之和的 PMF 也是三角分布。单个掷骰子的分布是离散均匀分布。在这里得到的 PDF 在形状上类似也是有道理的。
 
 #figure(
-  image("images/trials/sum-conv-unif.png", width: 40%),
+  image("images/trials/trials_conv_unif.png", width: 40%),
   caption: "均匀分布的卷积",
 )
 

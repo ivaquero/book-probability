@@ -116,7 +116,7 @@ $ p_1 = p_2 = ⋯ = p_k = 1 / k $
 因此，等可能的情况熵最大。此前章节，由 Jensen's 不等式，也可得到同样的结论。
 
 #figure(
-  image("images/trials/metric-entropy.png", width: 70%),
+  image("images/metric/metric_entropy.png", width: 70%),
   caption: "熵",
 )
 

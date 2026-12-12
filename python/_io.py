@@ -1,24 +1,44 @@
-"""Output path + saving helpers (single source of truth for the image layout).
+"""Where figures live: one rule, one place.
 
-``IMAGES_ROOT`` is intentionally the *only* place that decides where PNGs land.
-To switch to a bilingual layout later (``images/python/...`` vs
-``images/julia/...``), change this one constant -- no chart code changes.
+Canonical layout (mirrors the module layout, so a chart id tells you both its
+source module and its output file)::
+
+    python/<topic>.py  ::  @chart("<topic>/<name>")  ->  images/<topic>/<topic>_<name>.png
+
+``images/`` is the asset folder the Typst chapters cite, so renaming a chart id
+renames the figure. Keep them in sync with ``uv run python -m python.cli check``,
+which fails when a chapter cites a missing figure or a figure is never cited.
 """
 
 from __future__ import annotations
 
 import pathlib
 
-# <repo>/img_scientific/_io.py -> parent.parent == <repo>
+# <repo>/python/_io.py -> parent.parent == <repo>
 IMAGES_ROOT = pathlib.Path(__file__).resolve().parent.parent / "images"
 
 DEFAULT_DPI = 150
 
+TOPICS = ("distrib", "funcs", "fractals", "graphs", "metric", "physics", "trials")
 
-def images_path(topic: str, name: str, root: str | pathlib.Path | None = None) -> pathlib.Path:
-    """Return ``<IMAGES_ROOT>/<topic>/<name>.png`` without touching the disk."""
+
+def split_chart_id(chart_id: str) -> tuple[str, str]:
+    """``"distrib/geom_pmf"`` -> ``("distrib", "geom_pmf")``."""
+    topic, _, name = chart_id.partition("/")
+    if not topic or not name or "/" in name:
+        msg = f"chart id must look like '<topic>/<name>', got {chart_id!r}"
+        raise ValueError(msg)
+    return topic, name
+
+
+def image_path(chart_id: str, root: str | pathlib.Path | None = None) -> pathlib.Path:
+    """Return ``<IMAGES_ROOT>/<topic>/<topic>_<name>.png`` without touching disk."""
+    topic, name = split_chart_id(chart_id)
+    if topic not in TOPICS:
+        msg = f"unknown topic {topic!r} in chart id {chart_id!r}; expected one of {TOPICS}"
+        raise ValueError(msg)
     base = pathlib.Path(root) if root is not None else IMAGES_ROOT
-    return base / topic / f"{name}.png"
+    return base / topic / f"{topic}_{name}.png"
 
 
 def save(fig, path: str | pathlib.Path, dpi: int = DEFAULT_DPI) -> pathlib.Path:

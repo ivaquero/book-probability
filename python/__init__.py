@@ -1,12 +1,34 @@
-"""img-scientific: a reproducible teaching plotting toolkit.
+"""Figures for 《极简概率导论》 -- one module per topic, one function per chart.
 
-Charts of probability distributions, statistical trials, information
-metrics, graphs/networks, fractals and simple physics models, each
-renderable under different parameters.
+Charts are grouped by book topic, and the chart id drives everything::
 
-This package is being migrated from a flat collection of standalone
-scripts (formerly ``python/``) toward a function-based, parameterizable
-API. See the project roadmap in the README / planning notes.
+    @chart("distrib/geom_pmf")      # python/distrib.py
+    -> images/distrib/distrib_geom_pmf.png
+
+Run the CLI from the repo root::
+
+    uv run python -m python.cli list            # all charts
+    uv run python -m python.cli check           # code / images / chapters agree?
+    uv run python -m python.cli render distrib/geom_pmf --set ps=0.3
+    uv run python -m python.cli gallery --topic distrib
 """
 
-__version__ = "0.1.0"
+from __future__ import annotations
+
+from ._io import IMAGES_ROOT, TOPICS, image_path
+from ._registry import REGISTRY, chart
+from ._render import gallery, load_all, params_of, render
+
+__version__ = "0.2.0"
+
+__all__ = [
+    "IMAGES_ROOT",
+    "REGISTRY",
+    "TOPICS",
+    "chart",
+    "gallery",
+    "image_path",
+    "load_all",
+    "params_of",
+    "render",
+]

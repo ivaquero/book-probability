@@ -78,7 +78,7 @@
 ]
 
 #figure(
-  image("images/trials/metric-sem.png", width: 50%),
+  image("images/metric/metric_sem.png", width: 50%),
   caption: "样本的均值、方差和标准差",
 )
 

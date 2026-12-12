@@ -186,7 +186,7 @@ $ P(X = m) = binom(N - M, n - m) binom(M, m) / binom(N, n) $
 
 #sgrid(
   figure(
-    image("images/distrib/distrib_nbin_pmf.png", width: 90%),
+    image("images/distrib/distrib_nbinom_pmf.png", width: 90%),
     caption: "负二项分布",
   ),
   figure(

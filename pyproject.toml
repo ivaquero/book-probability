@@ -6,13 +6,19 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
   "matplotlib>=3.11",
+  "networkx>=3.4",
   "numpy>=2.5",
   "scipy>=1.18",
 ]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[dependency-groups]
+dev = [
+  "ruff>=0.14",
+]
+
+# 图脚本从仓库根运行（python -m python.cli ...），不作为发行包安装
+[tool.uv]
+package = false
 
 [tool.ruff]
 fix = true
@@ -43,7 +49,6 @@ extend-select = [
   "PERF",
   "PGH",
   "PIE",
-  "PT",
   "PTH",
   "PYI",
   "Q",
@@ -61,45 +66,31 @@ extend-select = [
 fixable = ["ALL"]
 ignore = [
   "E501",
-  "ISC001",
-  "RUF001",
-  "RUF002",
-  "RUF003",
-  "S101",
-  "S603",
   "E741",
-  "PERF203",
-  "BLE001",
+  "ISC001",
   "ANN401",
+  "BLE001",
+  "PERF203",
   "PT006",
   "PT007",
   "PT011",
   "PT012",
   "PT013",
+  "RUF001",
+  "RUF002",
+  "RUF003",
+  "S101",
+  "S603",
   "TRY003",
   "TRY300",
   "TRY301",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"filters/*" = [
-  "ANN",
-]
-"filters/_typing.py" = ["ANN401"]
-"filters/kalman.py" = ["ANN401"]
-"plots/*" = ["ANN"]
-"simulators/*" = ["ANN"]
-"symbols/*" = ["ANN"]
-"tests/*" = [
-  "ANN",
-  "ARG",
-  "S101",
-  "SLF001",
-  "PLR2004",
-  "B008",
-  "DTZ",
-]
-"scripts/*" = ["ANN", "ARG", "INP", "S"]
+# 每张图就是一个 make_* 函数，参数默认值即书籍插图参数，不写类型标注
+"python/*" = ["ANN", "INP", "PLR2004"]
+"python/cli.py" = ["ANN", "INP"]
+"python/__main__.py" = ["ANN", "INP"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
@@ -110,11 +101,11 @@ combine-as-imports = true
 force-wrap-aliases = false
 split-on-trailing-comma = false
 order-by-type = true
-known-first-party = ["filters", "models", "plots", "shared", "simulators", "symbols"]
+known-first-party = ["python"]
 
 [tool.ty.src]
 respect-ignore-files = true
-exclude = ["_build", "build"]
+exclude = ["_build", "build", ".tmp"]
 
 [tool.ty.rules]
 import-not-found = "error"

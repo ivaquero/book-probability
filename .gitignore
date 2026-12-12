@@ -4,10 +4,18 @@
 # Thumbnails
 ._*
 
+# Agent / scratch
 .workbuddy
 .tmp
 articles
 
+# Python
+__pycache__/
 *.pyc
+.venv/
+
+# Build output
+output/
+book-probability.pdf
 
 test.*

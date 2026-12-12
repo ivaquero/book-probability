@@ -1,34 +1,56 @@
-"""Render pipeline: spec -> (import [python].module) -> make-function -> figure -> PNG."""
+"""Render pipeline: chart id -> topic module -> make-function -> Figure -> PNG.
+
+There is no separate parameter file: the keyword defaults in each ``make_*``
+signature are the single source of truth for the figure the book ships, and
+``--set`` overrides them for one-off variants.
+"""
 
 from __future__ import annotations
 
 import importlib
+import inspect
 import pathlib
 
-from . import _io, _spec
+from . import _io
+from ._io import TOPICS, image_path, save
 from ._registry import REGISTRY
 
+_LOADED: set[str] = set()
 
-def _python_module(spec: dict) -> str:
-    """Return the Python import path for a spec, from its ``[python]`` binding.
 
-    The cross-language contract keeps ``id`` as the neutral key; each backend
-    lives in its own namespaced table so adding a third language never collides.
-    """
-    module = (spec.get("python") or {}).get("module")
-    if not module:
-        msg = f"spec {spec.get('id')!r} has no [python].module binding"
+def load_topic(topic: str) -> None:
+    """Import ``python/<topic>.py`` so its ``@chart`` decorators register."""
+    if topic in _LOADED:
+        return
+    if topic not in TOPICS:
+        msg = f"unknown topic {topic!r}; expected one of {TOPICS}"
         raise KeyError(msg)
-    return module
+    importlib.import_module(f".{topic}", __package__)
+    _LOADED.add(topic)
 
 
-def _ensure_registered(chart_id: str, module: str):
-    if chart_id not in REGISTRY:
-        importlib.import_module(module)
-    if chart_id not in REGISTRY:
-        msg = f"module {module!r} did not register chart {chart_id!r}"
-        raise KeyError(msg)
-    return REGISTRY[chart_id]
+def load_all() -> dict[str, object]:
+    """Import every topic module and return the populated registry."""
+    for topic in TOPICS:
+        load_topic(topic)
+    return REGISTRY
+
+
+def topics_of(chart_id: str) -> str:
+    topic, _ = _io.split_chart_id(chart_id)
+    return topic
+
+
+def params_of(chart_id: str) -> dict[str, object]:
+    """Keyword defaults of a chart, i.e. the parameters the shipped figure uses."""
+    topic, _ = _io.split_chart_id(chart_id)
+    load_topic(topic)
+    func = REGISTRY[chart_id]
+    return {
+        p.name: p.default
+        for p in inspect.signature(func).parameters.values()
+        if p.default is not inspect.Parameter.empty
+    }
 
 
 def _close(fig) -> None:
@@ -45,26 +67,46 @@ def render(
     *,
     overrides: dict | None = None,
     out: str | pathlib.Path | None = None,
+    root: str | pathlib.Path | None = None,
+    dpi: int | None = None,
 ) -> pathlib.Path:
-    """Render one chart by id, applying CLI ``--set`` overrides."""
-    spec = _spec.load(chart_id)
-    func = _ensure_registered(chart_id, _python_module(spec))
+    """Render one chart by id; ``out``/``root`` redirect the PNG off the book tree."""
+    load_topic(topics_of(chart_id))
+    if chart_id not in REGISTRY:
+        msg = f"no chart registered as {chart_id!r}"
+        raise KeyError(msg)
+    func = REGISTRY[chart_id]
 
-    params = dict(spec.get("params", {}))
-    params.update(overrides or {})
+    allowed = params_of(chart_id)
+    for key in overrides or {}:
+        if key not in allowed:
+            msg = f"{chart_id} has no parameter {key!r}; available: {', '.join(sorted(allowed))}"
+            raise KeyError(msg)
 
-    fig = func(**params)
-
-    topic = chart_id.split("/", 1)[0]
-    name = spec.get("out") or chart_id.rsplit("/", 1)[-1]
-    target = pathlib.Path(out) if out else _io.images_path(topic, name)
-    saved = _io.save(fig, target)
+    fig = func(**(overrides or {}))
+    target = pathlib.Path(out) if out else image_path(chart_id, root=root)
+    saved = save(fig, target, dpi=_io.DEFAULT_DPI if dpi is None else dpi)
     _close(fig)
     return saved
 
 
-def gallery(topic: str | None = None) -> list[pathlib.Path]:
-    """Render every chart that has a spec (optionally filtered by topic)."""
-    specs = _spec.all_specs()
-    ids = sorted(ids for ids in specs if topic is None or ids.startswith(f"{topic}/"))
-    return [render(chart_id) for chart_id in ids]
+def gallery(
+    topic: str | None = None,
+    *,
+    root: str | pathlib.Path | None = None,
+    only_missing: bool = False,
+    dpi: int | None = None,
+) -> list[pathlib.Path]:
+    """Render every registered chart (optionally one topic, or only absent PNGs)."""
+    if topic is not None:
+        load_topic(topic)
+        ids = sorted(i for i in REGISTRY if topics_of(i) == topic)
+    else:
+        ids = sorted(load_all())
+    written: list[pathlib.Path] = []
+    for chart_id in ids:
+        target = image_path(chart_id, root=root)
+        if only_missing and target.exists():
+            continue
+        written.append(render(chart_id, root=root, dpi=dpi))
+    return written
