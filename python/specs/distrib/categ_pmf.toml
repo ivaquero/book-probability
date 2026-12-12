@@ -1,0 +1,12 @@
+id = "distrib/categ_pmf"
+title = "Categorical Distribution"
+kind = "other"
+out = "distrib_categ_pmf"
+
+[python]
+module = "img_scientific.distrib.distrib_categ_pmf"
+
+[params]
+n_trials = 100
+p = [0.2, 0.1, 0.7]
+seed = 42

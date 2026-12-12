@@ -8,4 +8,6 @@
 .tmp
 articles
 
+*.pyc
+
 test.*

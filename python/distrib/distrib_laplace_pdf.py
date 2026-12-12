@@ -1,0 +1,41 @@
+"""
+Original Author: Xavier Yang
+Link: https://github.com/ivaquero
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy import stats
+
+from python._registry import chart
+from python._style import set_style
+
+
+@chart("distrib/laplace_pdf")
+def make_laplace_pdf(
+    *,
+    locs=(-1, 0, 0),
+    scales=(1.5, 1, 0.5),
+    colors=("blue", "green", "orange"),
+    alphas=(0.4, 0.4, 0.6),
+    x_min=-10,
+    x_max=10,
+    x_num=100,
+    title="Laplace Distribution",
+):
+    """PDF curves of the Laplace distribution compared with a Gaussian."""
+    set_style()
+
+    X = np.linspace(x_min, x_max, x_num)
+    fig, ax = plt.subplots()
+
+    for loc, scale, color, alpha in zip(locs, scales, colors, alphas, strict=True):
+        y = stats.laplace(loc=loc, scale=scale).pdf(X)
+        ax.plot(X, y, label=f"μ={loc}, σ={scale}", color=color, alpha=alpha)
+        ax.fill_between(X, y, color=color, alpha=0.25)
+
+    ax.plot(X, stats.norm.pdf(X), label="Gaussian", color="red", alpha=0.8)
+
+    ax.set(xlabel="X", ylabel="PDF(X)", title=title)
+    ax.legend()
+    return fig
