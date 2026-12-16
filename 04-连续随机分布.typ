@@ -20,7 +20,7 @@
 ]
 
 #figure(
-  image("images/trials/trials_norm_pdf_cdf.png", width: 60%),
+  image("images/trials/trials-norm-pdf-cdf.png", width: 60%),
   caption: "PDF-CDF",
 )
 
@@ -54,8 +54,8 @@
 ]
 
 #sgrid(
-  figure(image("images/distrib/distrib_unif_pdf.png", width: 90%), caption: "PDF"),
-  figure(image("images/distrib/distrib_unif_cdf.png", width: 90%), caption: "CDF"),
+  figure(image("images/distrib/distrib-unif-pdf.png", width: 90%), caption: "PDF"),
+  figure(image("images/distrib/distrib-unif-cdf.png", width: 90%), caption: "CDF"),
   columns: (200pt,) * 2,
   gutter: 2pt,
   caption: "均匀分布",
@@ -153,11 +153,11 @@ $
 
 #sgrid(
   figure(
-    image("images/distrib/distrib_norm_pdf.png", width: 90%),
+    image("images/distrib/distrib-norm-pdf.png", width: 90%),
     caption: "PDF",
   ),
   figure(
-    image("images/distrib/distrib_norm_cdf.png", width: 90%),
+    image("images/distrib/distrib-norm-cdf.png", width: 90%),
     caption: "CDF",
   ),
   columns: (200pt,) * 2,
@@ -178,7 +178,7 @@ $
 ]
 
 #figure(
-  image("images/trials/trials_norm_3sigma.png", width: 40%),
+  image("images/trials/trials-norm-3sigma.png", width: 40%),
   caption: "68-95-99.7% 法则",
 )
 
@@ -217,8 +217,8 @@ $
 ]
 
 #sgrid(
-  figure(image("images/distrib/distrib_expon_pdf.png", width: 90%), caption: "PDF"),
-  figure(image("images/distrib/distrib_expon_cdf.png", width: 90%), caption: "CDF"),
+  figure(image("images/distrib/distrib-expon-pdf.png", width: 90%), caption: "PDF"),
+  figure(image("images/distrib/distrib-expon-cdf.png", width: 90%), caption: "CDF"),
   columns: (200pt,) * 2,
   gutter: 2pt,
   caption: "指数分布",

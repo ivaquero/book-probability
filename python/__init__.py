@@ -3,7 +3,7 @@
 Charts are grouped by book topic, and the chart id drives everything::
 
     @chart("distrib/geom_pmf")      # python/distrib.py
-    -> images/distrib/distrib_geom_pmf.png
+    -> images/distrib/distrib-geom-pmf.png
 
 Run the CLI from the repo root::
 

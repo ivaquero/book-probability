@@ -3,7 +3,10 @@
 Canonical layout (mirrors the module layout, so a chart id tells you both its
 source module and its output file)::
 
-    python/<topic>.py  ::  @chart("<topic>/<name>")  ->  images/<topic>/<topic>_<name>.png
+    python/<topic>.py  ::  @chart("<topic>/<name>")  ->  images/<topic>/<topic>-<name>.png
+
+    Underscores inside ``<name>`` are rendered as hyphens as well, so every
+    image filename uses ``-`` only.
 
 ``images/`` is the asset folder the Typst chapters cite, so renaming a chart id
 renames the figure. Keep them in sync with ``uv run python -m python.cli check``,
@@ -48,13 +51,13 @@ def split_chart_id(chart_id: str) -> tuple[str, str]:
 
 
 def image_path(chart_id: str, root: str | pathlib.Path | None = None) -> pathlib.Path:
-    """Return ``<IMAGES_ROOT>/<topic>/<topic>_<name>.png`` without touching disk."""
+    """Return ``<IMAGES_ROOT>/<topic>/<topic>-<name>.png`` without touching disk."""
     topic, name = split_chart_id(chart_id)
     if topic not in TOPICS:
         msg = f"unknown topic {topic!r} in chart id {chart_id!r}; expected one of {TOPICS}"
         raise ValueError(msg)
     base = pathlib.Path(root) if root is not None else IMAGES_ROOT
-    return base / topic / f"{topic}_{name}.png"
+    return base / topic / f"{topic}-{name.replace('_', '-')}.png"
 
 
 def save(fig, path: str | pathlib.Path, dpi: int = DEFAULT_DPI) -> pathlib.Path:

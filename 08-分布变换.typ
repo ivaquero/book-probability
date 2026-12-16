@@ -82,7 +82,7 @@ $
 两次掷骰子之和的 PMF 也是三角分布。单个掷骰子的分布是离散均匀分布。在这里得到的 PDF 在形状上类似也是有道理的。
 
 #figure(
-  image("images/trials/trials_conv_unif.png", width: 40%),
+  image("images/trials/trials-conv-unif.png", width: 40%),
   caption: "均匀分布的卷积",
 )
 
@@ -123,11 +123,11 @@ Beta 分布 PDF 关于参数$(a, b)$有如下性质：
 
 #sgrid(
   figure(
-    image("images/distrib/distrib_beta_pdf.png", width: 90%),
+    image("images/distrib/distrib-beta-pdf.png", width: 90%),
     caption: "Beta 分布 PDF",
   ),
   figure(
-    image("images/distrib/distrib_beta_cdf.png", width: 90%),
+    image("images/distrib/distrib-beta-cdf.png", width: 90%),
     caption: "Beta 分布 CDF",
   ),
   columns: (200pt,) * 2,
@@ -203,11 +203,11 @@ $ Γ(a) = ∫_0^∞ x^(a - 1) e^(-x) dd(x), quad ∀ a > 0 $
 
 #sgrid(
   figure(
-    image("images/distrib/distrib_gamma_pdf.png", width: 90%),
+    image("images/distrib/distrib-gamma-pdf.png", width: 90%),
     caption: "PDF",
   ),
   figure(
-    image("images/distrib/distrib_gamma_cdf.png", width: 90%),
+    image("images/distrib/distrib-gamma-cdf.png", width: 90%),
     caption: " CDF",
   ),
   columns: (200pt,) * 2,

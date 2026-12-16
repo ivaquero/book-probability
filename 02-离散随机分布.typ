@@ -123,7 +123,7 @@ $
 ]
 
 #figure(
-  image("images/distrib/distrib_poisson_pmf.png", width: 40%),
+  image("images/distrib/distrib-poisson-pmf.png", width: 40%),
   caption: "Poisson 分布",
 )
 
@@ -169,11 +169,11 @@ $
 
 #sgrid(
   figure(
-    image("images/distrib/distrib_bin_pmf.png", width: 90%),
+    image("images/distrib/distrib-bin-pmf.png", width: 90%),
     caption: "二项分布",
   ),
   figure(
-    image("images/distrib/distrib_hgeom_pmf.png", width: 90%),
+    image("images/distrib/distrib-hgeom-pmf.png", width: 90%),
     caption: "超几何分布",
   ),
   columns: (200pt,) * 2,
@@ -217,11 +217,11 @@ $
 
 #sgrid(
   figure(
-    image("images/distrib/distrib_bern_pmf.png", width: 90%),
+    image("images/distrib/distrib-bern-pmf.png", width: 90%),
     caption: "Bernoulli 分布",
   ),
   figure(
-    image("images/distrib/distrib_geom_pmf.png", width: 90%),
+    image("images/distrib/distrib-geom-pmf.png", width: 90%),
     caption: "几何分布",
   ),
   columns: (200pt,) * 2,
@@ -269,11 +269,11 @@ $
 
 #sgrid(
   figure(
-    image("images/distrib/distrib_nbinom_pmf.png", width: 90%),
+    image("images/distrib/distrib-nbinom-pmf.png", width: 90%),
     caption: "负二项分布",
   ),
   figure(
-    image("images/distrib/distrib_nhgeom_pmf.png", width: 90%),
+    image("images/distrib/distrib-nhgeom-pmf.png", width: 90%),
     caption: "负超几何分布",
   ),
   columns: (200pt,) * 2,

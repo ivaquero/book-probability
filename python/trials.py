@@ -178,7 +178,7 @@ def make_norm_3sigma(
     return fig
 
 
-@chart("trials/norm_pdf_cdf")
+@chart("trials/norm-pdf-cdf")
 def make_norm_pdf_cdf(
     *, loc=0.0, scale=1.0, x_min=-4.0, x_max=4.0, x_num=201, title="Normal PDF and CDF"
 ) -> Figure:

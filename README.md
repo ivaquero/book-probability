@@ -90,7 +90,7 @@ typst compile book-probability.typ book-probability.pdf
 正文插图由仓库根的 `python/` 包生成：**一个主题一个模块，一张图一个函数**，函数的关键字默认值就是书里那张图的参数（不再有第二份 TOML 配置）。
 
 - 依赖：`uv sync`（matplotlib / numpy / scipy / networkx，见 `pyproject.toml`）
-- 命名规则：`@chart("<topic>/<name>")` → `images/<topic>/<topic>_<name>.png`，唯一出处是 `python/_io.py`
+- 命名规则：`@chart("<topic>/<name>")` → `images/<topic>/<topic>-<name>.png`（`name` 中的 `_` 也转为 `-`），唯一出处是 `python/_io.py`
 - 输出分辨率：`_io.DEFAULT_DPI = 150`，单次可用 `--dpi` 覆盖
 - 主题模块：`distrib / funcs / graphs / metric / network / trials`
 
@@ -98,7 +98,7 @@ typst compile book-probability.typ book-probability.pdf
 
 ### 插图
 
-- 图片路径一律由 chart id 推导（`images/<topic>/<topic>_<name>.png`），绘图脚本里不写死文件名
+- 图片路径一律由 chart id 推导（`images/<topic>/<topic>-<name>.png`），绘图脚本里不写死文件名
 - 加一张新图：在对应主题模块里写一个 `@chart("<topic>/<name>")` 的 `make_*` 函数，然后 `uv run python -m python.cli render <topic>/<name>`
 - 章节里引用图片只允许 `images/` 下的规范路径，提交前跑一次 `check`
 - 图注里要写公式时用 `caption: [ ... ]`（内容），不要用 `caption: " ... "`（字符串不会解析数学）

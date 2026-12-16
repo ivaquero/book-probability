@@ -1,7 +1,7 @@
 """Alignment check between the three things that must agree.
 
 1. the registry   -- every ``@chart("<topic>/<name>")`` in ``python/``
-2. the asset tree -- ``images/<topic>/<topic>_<name>.png`` (rule in :mod:`._io`)
+2. the asset tree -- ``images/<topic>/<topic>-<name>.png`` (rule in :mod:`._io`)
 3. the chapters   -- ``image("images/...")`` calls in the ``*.typ`` files
 
 ``audit()`` returns the drift, so renaming a chart, forgetting to render a figure
@@ -23,7 +23,7 @@ _IMAGE_RE = re.compile(r'#?image\(\s*["\'](?P<path>images/[^"\']+\.png)["\']')
 
 
 def chapter_references(root: str | pathlib.Path | None = None) -> dict[str, list[str]]:
-    """Map ``"images/distrib/distrib_bin_pmf.png"`` -> the chapters that cite it."""
+    """Map ``"images/distrib/distrib-bin-pmf.png"`` -> the chapters that cite it."""
     base = pathlib.Path(root) if root is not None else _io.IMAGES_ROOT.parent
     found: dict[str, list[str]] = {}
     for typ in sorted(base.glob("*.typ")):
@@ -33,7 +33,7 @@ def chapter_references(root: str | pathlib.Path | None = None) -> dict[str, list
 
 
 def chart_paths(root: str | pathlib.Path | None = None) -> dict[str, str]:
-    """``{chart_id: "images/<topic>/<topic>_<name>.png"}`` relative to the repo root."""
+    """``{chart_id: "images/<topic>/<topic>-<name>.png"}`` relative to the repo root."""
     base = pathlib.Path(root) if root is not None else _io.IMAGES_ROOT.parent
     images = base / "images"
     return {
@@ -66,7 +66,7 @@ def _suggest(path: str, charts: dict[str, str]) -> str:
         keys.extend(
             variant[len(topic) + 1 :]
             for topic in _io.TOPICS
-            if variant.startswith(f"{topic}_")
+            if variant.startswith((f"{topic}_", f"{topic}-"))
         )
     specific_first = list(reversed(keys))
 

@@ -109,7 +109,7 @@ $ S_n^2 = frac(1, n - 1) sum_(i=1)^n (X_i - macron(X_n))^2 $
 样本标准差$S_n = sqrt(S_n^2)$（样本方差的开方）估计的是总体标准差$σ$，刻画样本值自身的离散程度；它不是标准误差。均值的标准误差（standard error of the mean，SEM）定义为$sqrt("Var"(macron(X_n))) = σ / sqrt(n)$，实践中用$S_n / sqrt(n)$估计，两者相差一个$sqrt(n)$因子。
 
 #figure(
-  image("images/metric/metric_sem.png", width: 50%),
+  image("images/metric/metric-sem.png", width: 50%),
   caption: "样本的均值、方差和标准差",
 )
 
