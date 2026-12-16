@@ -85,38 +85,7 @@ $ "SS"_"tot" = "SS"_"mod" + "SS"_"res" $
 - $"SS"_"mod" = sum (ŷ_i - macron(y))^2$是模型平方和或回归平方和，有时也被称为"可解释平方和"。
 - $"SS"_"res" = sum (y_i - ŷ_i)^2$是残差平方和，即误差的平方和。
 
-#code(
-  "def scatters(x):
-    return 1 + 0.5 * x
-
-
-x = np.r_[1.0, 2.0, 5.0, 6.0]
-y = scatters(x) + np.r_[-0.1, 0.1, -0.5, 0.5]
-
-reg = np.polyfit(x, y, 1)
-x_fit = np.linspace(0.5, 6.5, 101)
-y_fit = np.polyval(reg, x_fit)
-
-fig, ax = plt.subplots(figsize=(10, 6))
-
-ax.plot(x, y, \"o\")
-ax.plot(x_fit, y_fit)
-
-ax.set(xlim=[0, 7], ylim=[0, 6])
-ax.set_aspect(\"equal\")
-ax.hlines(np.mean(y), 0, 7, lw=0.5)
-ax.text(0.5, np.mean(y) + 0.1, r\"$\\bar{y}$\", fontsize=\"medium\")
-
-for i in range(len(y)):
-    width = np.mean(y) - y[i]
-    rect = Rectangle((x[i], y[i]), width=width, height=width, facecolor=\"r\", alpha=0.2)
-    ax.add_patch(rect)
-
-for i in range(len(y)):
-    width = np.polyval(reg, x[i]) - y[i]
-    rect = Rectangle((x[i], y[i]), width=width, height=width, facecolor=\"b\", alpha=0.4)
-    ax.add_patch(rect)",
-)
+#code(read("python/ex14_regression_ss.py"))
 
 #figure(
   image("images/regression/least-squares-fit.png", width: 75%),
@@ -239,7 +208,9 @@ Durbin-Watson 检验用于检测残差中是否存在自相关（通过给定的
 
 高杠杆点（high leverage）表示$x_i$异常的点。高杠杆点比离群点对 OLS 的影响更大。为量化杠杆作用，可计算杠杆统计量。对简单线性回归有：
 
-$ h_i = 1 / n + (x_i - macron(x))^2 / sum_(i' = 1)^n (x_(i') - macron(x))^2 ∈ [1 / n, 1] $
+$
+  h_i = 1 / n + (x_i - macron(x))^2 / sum_(i' = 1)^n (x_(i') - macron(x))^2 ∈ [1 / n, 1]
+$
 
 所有实例的平均杠杆值$bar(h) = (p + 1) / n$，若$h_i > bar(h)$，则对应点可能为高杠杆点，可使用学生化残差 - 杠杆值图检测。
 

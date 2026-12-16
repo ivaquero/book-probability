@@ -31,7 +31,9 @@ $
 
 由 $"Var"(X) = 𝔼[X^2] - 𝔼[X]^2$，有 $𝔼[X_i^2] = σ^2 + μ^2$，且
 
-$ 𝔼[macron(X_n)^2] = "Var"(macron(X_n)) + 𝔼[macron(X_n)]^2 = frac(σ^2, n) + μ^2 $
+$
+  𝔼[macron(X_n)^2] = "Var"(macron(X_n)) + 𝔼[macron(X_n)]^2 = frac(σ^2, n) + μ^2
+$
 
 于是对朴素样本方差取期望：
 
@@ -88,7 +90,9 @@ $ a_m = integral_(-∞)^∞ x^m f(x; θ_1, ⋯, θ_k) dd(x) $
 
 由样本分布估计总体分布
 
-$ L(x_1, ⋯, x_n; θ_1, ⋯, θ_n) = op("argmax")_(θ_1, ⋯, θ_n) product f(x_i; θ_1, ⋯, θ_n) $
+$
+  L(x_1, ⋯, x_n; θ_1, ⋯, θ_n) = op("argmax")_(θ_1, ⋯, θ_n) product f(x_i; θ_1, ⋯, θ_n)
+$
 
 由
 
@@ -141,7 +145,9 @@ $ P(-μ_(α / 2) ⩽ X ⩽ u_(α / 2)) = Φ(u_(α / 2)) - Φ(-u_(α / 2)) $
 
 即
 
-$ [hat(θ)_1, hat(θ)_2] = [macron(X_n) - σ dot u_(α / 2) / sqrt(n), macron(X_n) + σ dot u_(α / 2) / sqrt(n)] $
+$
+  [hat(θ)_1, hat(θ)_2] = [macron(X_n) - σ dot u_(α / 2) / sqrt(n), macron(X_n) + σ dot u_(α / 2) / sqrt(n)]
+$
 
 = 假设检验
 
@@ -273,24 +279,30 @@ $ d = D / σ $
 
 $ d = 2 dot (arcsin sqrt("prop"_1) - arcsin sqrt("prop"_2)) $
 
-#code(
-  "α = 0.05
+```python
+α = 0.05
 β = 0.2
 
 effect_size = proportion_effectsize(prop1=0.8, prop2=0.4)
-print(f\"effect size: {effect_size}\")
+print(f"effect size: {effect_size}")
 
 n_samples = tt_ind_solve_power(effect_size=effect_size, alpha=α, power=1 - β)
-print(f\"samples number: {n_samples}\")",
-)
+print(f"samples number: {n_samples}")
+```
 
-#code("effect size: 0.8448590295836149
-samples number: 22.99320484793052", lang: "text")
+```text
+effect size: 0.8448590295836149
+samples number: 22.99320484793052
+```
 
-#code("effect_size = tt_ind_solve_power(alpha=α, power=1 - β, nobs1=25)
-print(effect_size)")
+```python
+effect_size = tt_ind_solve_power(alpha=α, power=1 - β, nobs1=25)
+print(effect_size)
+```
 
-#code("0.8087077779214854", lang: "text")
+```text
+0.8087077779214854
+```
 
 == 样本量
 
@@ -306,37 +318,10 @@ $ n = (z_(1 - α / 2) + z_(1 - β))^2 / d^2 $
 
 $ n_1 = n_2 = (z_(1 - α / 2) + z_(1 - β))^2 (σ_1^2 + σ_2^2) / D^2 $
 
-#code(
-  "def sampleSize_oneGroup(d, α, β, σ=1) -> np.float16:
-    n = np.round((stats.norm.ppf(1 - α / 2) + stats.norm.ppf(1 - β)) ** 2 * σ**2 / d**2)
-    print(f\"You need at least {int(n):d} subjects.\")
-    return n
+#code(read("python/ex11_sample_size.py"))
 
-
-def sampleSize_twoGroups(d, α, β, σ1=1.0, σ2=1.0) -> np.float16:
-    n = np.round(
-        (stats.norm.ppf(1 - α / 2) + stats.norm.ppf(1 - β)) ** 2
-        * (σ1**2 + σ2**2)
-        / d**2
-    )
-    print(f\"You need at least {int(n):d} subjects.\")
-    return n
-
-
-α, β = 0.05, 0.2
-sampleSize_oneGroup(0.5, α, β)
-print(\"-\" * 30)
-sampleSize_twoGroups(0.4, α, β, σ1=0.6, σ2=0.6)",
-)
-
-#code(
-  "You need at least 31 subjects.
+```text
+You need at least 31 subjects.
 ------------------------------
 You need at least 35 subjects.
-
-
-
-
-np.float64(35.0)",
-  lang: "text",
-)
+```

@@ -73,7 +73,9 @@ $ P(|X - μ| ≥ c σ) ≤ 1 / c^2 $
 
 #theorem(ctext("Chernoff 不等式"))[
   设随机变量$X$，对常数$a$与$t > 0$，有
-  $ P(X ≥ a) ≤ frac(𝔼[e^(t X)], e^(t a)), quad P(X ≤ -a) ≤ frac(𝔼[e^(-t X)], e^(t a)) $
+  $
+    P(X ≥ a) ≤ frac(𝔼[e^(t X)], e^(t a)), quad P(X ≤ -a) ≤ frac(𝔼[e^(-t X)], e^(t a))
+  $
 
   两式相加得双侧界$P(|X| ≥ a) ≤ frac(𝔼[e^(t X)], e^(t a)) + frac(𝔼[e^(-t X)], e^(t a))$；若$X$关于$0$对称（如下文的$Z$），可简记为$2 𝔼[e^(t X)] / e^(t a)$。
 ]
@@ -180,17 +182,17 @@ CLT 是一个渐近的结果，它告诉我们当$n → ∞$时的$macron(X_n)$�
 
 CLT 可以用模拟直接观察：从均匀分布反复抽样取均值，均值分布随$n$增大迅速逼近钟形。
 
-#code(
-  "rng = np.random.default_rng(42)
+```python
+rng = np.random.default_rng(42)
 n = 100000
 data = rng.random(n)
 avg2 = data.reshape((n // 2, 2)).mean(axis=1)
 avg10 = data.reshape((n // 10, 10)).mean(axis=1)
 fig, axes = plt.subplots(1, 3, figsize=(8, 4), sharex=True)
-for ax, d, title in zip(axes, [data, avg2, avg10], [\"data\", \"avg of 2\", \"avg of 10\"], strict=True):
+for ax, d, title in zip(axes, [data, avg2, avg10], ["data", "avg of 2", "avg of 10"], strict=True):
     ax.hist(d, bins=50)
-    ax.set(title=title)",
-)
+    ax.set(title=title)
+```
 
 #figure(
   image("images/trials/uniform-sample-mean.png", width: 60%),

@@ -108,12 +108,6 @@ typst compile book-probability.typ book-probability.pdf
 - 讲义导入的静态图（流程图、手绘图等）不属 `@chart`：把路径加进 `python/_static.py` 的 `STATIC_ASSETS`，并将 PNG 提交到 `images/`；`check` 仍会报静态图缺失或新出现的未登记 PNG
 - 图注里要写公式时用 `caption: [ ... ]`（内容），不要用 `caption: " ... "`（字符串不会解析数学）
 
-### 代码块
-
-- 第 11 章起在正文中给出 scipy / statsmodels 片段，统一用 qooklet 的 `#code("…")`（`lang` 默认 `python`，另有 `breakable` / `width` 参数）。代码输出用 `#code("…", lang: "text")` 紧随其后一并保留
-- 代码写在字符串里，双引号需转义为 `\"`；不要用 ``` 围栏 + 自定义 show 规则，qooklet 的 `code` 已带浅灰圆角底框与语法高亮
-- 片段应与 `python/<topic>.py` 中对应 `make_*` 的算法一致；图仍由脚本生成，不靠截图
-
 ### 记号
 
 - 期望 `$𝔼[·]$`；方差 `$"Var"(·)$`；协方差/相关系数 `$"Cov"$`、`$"Corr"$`

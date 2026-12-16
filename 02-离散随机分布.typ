@@ -102,15 +102,19 @@
 
 除了套用 PMF 公式，二项分布的概率与尾部概率可直接计算。例如掷一枚均匀骰子 $256$ 次，出现 $64$ 次「6」的单尾与双尾 $p$ 值：
 
-#code(
-  "from scipy import stats
-n, p, k = 256, 1 / 6, 64
-one = stats.binomtest(k, n, p, alternative=\"greater\").pvalue
-two = stats.binomtest(k, n, p).pvalue
-print(f\"P(X>={k})={one:.3f}, two-sided={two:.3f}\")",
-)
 
-#code("P(X>=64)=0.000, two-sided=0.001", lang: "text")
+```python
+from scipy import stats
+n, p, k = 256, 1 / 6, 64
+one = stats.binomtest(k, n, p, alternative="greater").pvalue
+two = stats.binomtest(k, n, p).pvalue
+print(f"P(X>={k})={one:.3f}, two-sided={two:.3f}")
+```
+
+
+```text
+P(X>=64)=0.000, two-sided=0.001
+```
 
 == Poisson 分布
 <泊松分布>
@@ -201,7 +205,9 @@ $
   12 件产品中有 4 件次品，不放回抽取 3 件，求恰有 1 件次品的概率；与二项分布近似比较。
 
   *解*：由超几何分布，
-  $ P(X = 1) = frac(binom(4, 1)binom(8, 2), binom(12, 3)) = frac(4 × 28, 220) ≈ 0.509. $
+  $
+    P(X = 1) = frac(binom(4, 1)binom(8, 2), binom(12, 3)) = frac(4 × 28, 220) ≈ 0.509.
+  $
   若误用二项分布（每次仍以$4 / 12 = 1 / 3$的概率抽到次品）：
   $ binom(3, 1) (1 / 3) (2 / 3)^2 = frac(4, 9) ≈ 0.444, $
   偏低约 0.065——不放回抽样使各次结果负相关，样本量不小时不可用二项分布替代。
@@ -245,7 +251,9 @@ $
   某次试验成功概率$p = 1 / 6$，求首次成功前恰好失败 3 次的概率，以及失败至少 3 次的概率。
 
   *解*：由几何分布 PMF，$P(X = 3) = frac(1, 6)(frac(5, 6))^3 ≈ 0.0965$。失败至少 3 次即$X ≥ 3$，于是
-  $ P(X ≥ 3) = sum_(k = 3)^∞ frac(1, 6)(frac(5, 6))^k = (frac(5, 6))^3 ≈ 0.579. $
+  $
+    P(X ≥ 3) = sum_(k = 3)^∞ frac(1, 6)(frac(5, 6))^k = (frac(5, 6))^3 ≈ 0.579.
+  $
 ]
 
 == 负二项分布
@@ -297,7 +305,9 @@ $
   合格率$p = 1 / 2$，求第 3 个合格品恰在第 5 次抽取时出现（即此前恰有 2 次失败）的概率。
 
   *解*：$r = 3$、$k = 2$，由负二项分布 PMF
-  $ P(X = 2) = binom(2 + 3 - 1, 3 - 1)(frac(1, 2))^3 (frac(1, 2))^2 = frac(6, 32) ≈ 0.1875. $
+  $
+    P(X = 2) = binom(2 + 3 - 1, 3 - 1)(frac(1, 2))^3 (frac(1, 2))^2 = frac(6, 32) ≈ 0.1875.
+  $
 ]
 
 = 随机变量的函数

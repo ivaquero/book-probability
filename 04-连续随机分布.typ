@@ -54,8 +54,14 @@
 ]
 
 #sgrid(
-  figure(image("images/distrib/distrib-unif-pdf.png", width: 90%), caption: "PDF"),
-  figure(image("images/distrib/distrib-unif-cdf.png", width: 90%), caption: "CDF"),
+  figure(
+    image("images/distrib/distrib-unif-pdf.png", width: 90%),
+    caption: "PDF",
+  ),
+  figure(
+    image("images/distrib/distrib-unif-cdf.png", width: 90%),
+    caption: "CDF",
+  ),
   columns: (200pt,) * 2,
   gutter: 2pt,
   caption: "均匀分布",
@@ -188,13 +194,16 @@ $
   设$X ∼ 𝒩(2, 9)$，求$P(X > 5)$与$P(1 < X < 5)$。
 
   *解*：标准化$Z = (X - 2) / 3$，得
-  $ P(X > 5) = P(Z > 1) = 1 - Φ(1) ≈ 0.1587, quad P(1 < X < 5) = Φ(1) - Φ(-1 / 3) ≈ 0.8413 - 0.3694 = 0.4719. $
+  $
+    P(X > 5) = P(Z > 1) = 1 - Φ(1) ≈ 0.1587, quad P(1 < X < 5) = Φ(1) - Φ(-1 / 3) ≈ 0.8413 - 0.3694 = 0.4719.
+  $
 ]
 
 这些概率可直接由正态的 PDF 与 CDF 计算并画图核对：
 
-#code(
-  "from scipy import stats
+
+```python
+from scipy import stats
 import matplotlib.pyplot as plt
 
 func = stats.norm(2, 3)
@@ -202,10 +211,12 @@ x = np.linspace(-7, 11, 201)
 fig, ax = plt.subplots(1, 2, figsize=(8, 4))
 ax[0].plot(x, func.pdf(x))
 ax[1].plot(x, func.cdf(x))
-print(f\"P(X>5)={func.sf(5):.4f}, P(1<X<5)={func.cdf(5)-func.cdf(1):.4f}\")",
-)
+print(f"P(X>5)={func.sf(5):.4f}, P(1<X<5)={func.cdf(5)-func.cdf(1):.4f}")
+```
 
-#code("P(X>5)=0.1587, P(1<X<5)=0.4719", lang: "text")
+```text
+P(X>5)=0.1587, P(1<X<5)=0.4719
+```
 
 == 计算性质
 
@@ -233,8 +244,14 @@ print(f\"P(X>5)={func.sf(5):.4f}, P(1<X<5)={func.cdf(5)-func.cdf(1):.4f}\")",
 ]
 
 #sgrid(
-  figure(image("images/distrib/distrib-expon-pdf.png", width: 90%), caption: "PDF"),
-  figure(image("images/distrib/distrib-expon-cdf.png", width: 90%), caption: "CDF"),
+  figure(
+    image("images/distrib/distrib-expon-pdf.png", width: 90%),
+    caption: "PDF",
+  ),
+  figure(
+    image("images/distrib/distrib-expon-cdf.png", width: 90%),
+    caption: "CDF",
+  ),
   columns: (200pt,) * 2,
   gutter: 2pt,
   caption: "指数分布",

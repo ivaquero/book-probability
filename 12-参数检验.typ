@@ -33,23 +33,7 @@ $
 - PP-Plots：根据参考分布的 CDF 绘制给定数据集的 CDF。
 - 概率图：绘制给定数据集的有序值与参考分布的分位数。
 
-#code(
-  "np.random.default_rng(42)
-n_size = 100
-x = np.linspace(0, 10, n_size)
-
-λ = 3
-chi2 = stats.chi2(λ)
-y = chi2.pdf(x)
-
-_, axes = plt.subplots(1, 2, figsize=(8, 4))
-
-axes[0].plot(x, y)
-axes[0].set(xlabel=\"X\", ylabel=\"PDF(X)\", title=\"chi2(x), λ=3\")
-
-data = chi2.rvs(n_size)
-_ = stats.probplot(data, plot=axes[1])",
-)
+#code(read("python/ex12_probplot.py"))
 
 #figure(
   image("images/distrib/chi2-density-qqplot.png", width: 75%),
@@ -68,39 +52,8 @@ Shapiro-Wilk W 检验取决于观察的顺序统计量之间的协方差矩阵�
 
 Kolmogorov-Smirnov 检验通过比较容量为$n$的经验分布函数$F_n(x)$与给定分布函数$F_0(x)$的间隔，构造统计量$D$为两个分布函数的间隔最大值，来推断该样本是否来自给定分布函数的总体。适用于连续分布的独立样本。
 
-#code(
-  "loc, scale = 0, 1
-alpha = [0.2, 0.2, 0.1]
-colors = [\"red\", \"orange\", \"yellow\"]
+#code(read("python/ex12_norm_interval.py"))
 
-_, ax = plt.subplots()
-
-func = stats.norm(loc, scale)
-X = np.linspace(-3, 3, 100)
-y = func.pdf(X)
-
-ax.plot(X, y, color=\"r\", alpha=alpha[2])
-
-for i in range(3):
-    start = loc - scale * (i + 1)
-    end = loc + scale * (i + 1)
-    y_fall = func.cdf(end) - func.cdf(start)
-
-    X_dist = X[end >= X][X[end >= X] >= start]
-    y_dist = func.pdf(X_dist)
-    ax.fill_between(
-        X_dist,
-        y_dist,
-        color=colors[i],
-        alpha=alpha[i],
-        label=f\"i = {i + 1}, % = {round(y_fall, 3)}\",
-    )
-
-ax.set(xlim=(-3, 3), ylim=(0, 0.45), title=\"Percentage of X falling between $i$ σ\")
-ax.legend()",
-)
-
-#code("<matplotlib.legend.Legend at 0x12b95d400>", lang: "text")
 
 #figure(
   image("images/inference/ks-normalcdf-ecdf.png", width: 75%),
@@ -145,7 +98,9 @@ $ P{|z| < z_(α / 2)} ⇒ (macron(X) ± z_(α / 2) σ / sqrt(n)) $
 
 由 _Z_ 统计量、$χ^2$分布和 _t_ 分布定义
 
-$ ((macron(X) - μ) / (σ / sqrt(n))) / sqrt(((n - 1) S^2 / σ^2) / (n - 1)) ∼ 𝒩(0, 1) / sqrt(χ^2(n - 1) / (n - 1)) $
+$
+  ((macron(X) - μ) / (σ / sqrt(n))) / sqrt(((n - 1) S^2 / σ^2) / (n - 1)) ∼ 𝒩(0, 1) / sqrt(χ^2(n - 1) / (n - 1))
+$
 
 化简左边的式子，可得
 
@@ -169,24 +124,8 @@ $ t = macron(D) / (S_d / sqrt(n)) $
 
 其中，$macron(D)$为样本差均值，$S_d$为样本差的样本方差
 
-#code(
-  "x = np.r_[3, 1.5, 4, 6, 3, 2]
-dx = np.r_[0.1, 0.3, 0.2, 0.2, 0.3, 0.25]
-xs = x - dx
-index = range(len(x))
+#code(read("python/ex12_paired_plot.py"))
 
-_, ax = plt.subplots(figsize=(8, 4))
-
-ax.plot(x, \"o\", ms=10, label=\"pre\")
-ax.plot(xs, \"r*\", ms=10, label=\"post\")
-ax.bar(index, dx, width=0.5, align=\"center\", color=\"m\", label=\"pre-post\")
-
-ax.axhline(0, ls=\"--\")
-ax.set(xlim=(-0.3, 5.3), ylim=(-0.2, 6.2), xlabel=\"Subject Nr\", ylabel=\"Value\")
-ax.legend(loc=\"upper left\")",
-)
-
-#code("<matplotlib.legend.Legend at 0x12bb11940>", lang: "text")
 
 #figure(
   image("images/inference/paired-prepost-diff.png", width: 75%),
@@ -215,13 +154,17 @@ $ macron(X)_1 - macron(X)_2 ∼ 𝒩(μ_1 - μ_2, σ^2 / n_1 + σ^2 / n_2) $
 
 构造 _t_ 统计量
 
-$ (macron(X)_1 - macron(X)_2) / (S_w sqrt(1 / n_1 + 1 / n_2)) ∼ t(n_1 + n_2 - 2) $
+$
+  (macron(X)_1 - macron(X)_2) / (S_w sqrt(1 / n_1 + 1 / n_2)) ∼ t(n_1 + n_2 - 2)
+$
 
 其中，$S_w = sqrt(((n_1 - 1) S_1^2 + (n_2 - 1) S_2^2) / (n_1 + n_2 - 2))$ 为合并标准差（pooled standard deviation）。
 
 $μ_1 - μ_2$的$1 - α$置信区间
 
-$ (macron(X)_1 - macron(X)_2 ± t_(α / 2, n_1 + n_2 - 2) S_w sqrt(1 / n_1 + 1 / n_2)) $
+$
+  (macron(X)_1 - macron(X)_2 ± t_(α / 2, n_1 + n_2 - 2) S_w sqrt(1 / n_1 + 1 / n_2))
+$
 
 - $σ_1, σ_2$未知，但不等
 
@@ -229,7 +172,9 @@ $ t = (macron(X)_1 - macron(X)_2) / sqrt(S_1^2 / n_1 + S_2^2 / n_2) $
 
 使用 Satterthwaite 近似，使用自由度为下式的 _t_ 分布
 
-$ d f = (S_1^2 / n_1 + S_2^2 / n_2)^2 / ((S_1^2 / n_1)^2 / (n_1 - 1) + (S_2^2 / n_2)^2 / (n_2 - 1)) $
+$
+  d f = (S_1^2 / n_1 + S_2^2 / n_2)^2 / ((S_1^2 / n_1)^2 / (n_1 - 1) + (S_2^2 / n_2)^2 / (n_2 - 1))
+$
 
 = 方差齐性检验
 
@@ -292,7 +237,9 @@ ANOVA 的思想是将方差分解为组内方差和组间方差，并观察这�
 
 设样本有$k$个分组，受到同一因素 _A_ 影响，因素 _A_ 有$n_j$个水平，样本个数$n = k dot n_j$，可得样本方差（也叫均方）
 
-$ "MS"_T = frac("SS"_T, d f_T) = frac(1, d f_T) sum_(i, j) (X_(i j) - macron(X))^2 $
+$
+  "MS"_T = frac("SS"_T, d f_T) = frac(1, d f_T) sum_(i, j) (X_(i j) - macron(X))^2
+$
 
 其中，$"SS"_T$为总偏差平方和，$d f_T$为总自由度。
 
@@ -311,7 +258,12 @@ $ d f_T = d f_A + d f_E $
     stroke: table-three-line(rgb("000")),
     table.header([方差来源], [平方和], [自由度], [均方], [F 值]),
 
-    [因素 A（组间）], [$"SS"_A$], [$k - 1$], [$"SS"_A / (k - 1)$], [$"MS"_A / "MS"_E$],
+    [因素 A（组间）],
+    [$"SS"_A$],
+    [$k - 1$],
+    [$"SS"_A / (k - 1)$],
+    [$"MS"_A / "MS"_E$],
+
     [误差（组内）], [$"SS"_E$], [$n - k$], [$"SS"_E / (n - k)$], [],
     [总和], [$"SS"_T$], [$n - 1$], [], [],
   ),
@@ -322,73 +274,36 @@ $ d f_T = d f_A + d f_E $
   $F$值即为组间方差与组内方差的比值。组间的差异越大，$F$值越大，越可能拒绝 H₀。
 ]
 
-#code("data = pd.read_csv(\"data/altman_910.txt\", sep=\",\", names=[\"value\", \"treatment\"])
+```python
+data = pd.read_csv("data/altman_910.txt", sep=",", names=["value", "treatment"])
 
-data.head()")
+data.head()
+```
 
-#code("   value  treatment
+```text
+   value  treatment
 0   243          1
 1   251          1
 2   275          1
 3   291          1
-4   347          1", lang: "text")
+4   347          1
+```
 
-#code("model = smf.ols(\"value~C(treatment)\", data).fit()
+```python
+model = smf.ols("value~C(treatment)", data).fit()
 res = anova_lm(model)
 
-print(res)")
+print(res)
+```
 
-#code(
-  "                df        sum_sq      mean_sq         F    PR(>F)
+```text
+                df        sum_sq      mean_sq         F    PR(>F)
 C(treatment)   2.0  15515.766414  7757.883207  3.711336  0.043589
-Residual      19.0  39716.097222  2090.320906       NaN       NaN",
-  lang: "text",
-)
+Residual      19.0  39716.097222  2090.320906       NaN       NaN
+```
 
-#code(
-  "_, ax = plt.subplots(1, 1)
+#code(read("python/ex12_anova_ss.py"))
 
-np.random.default_rng(123)
-loc, scale = [5, 5.3, 4.7], 0.1
-n_size = 100
-
-mean_list = []
-
-for i in range(3):
-    data = stats.norm(loc[i], scale).rvs(n_size)
-    offset = i * n_size
-    ax.plot(offset + np.arange(n_size), data, \".\", ms=18)
-    mean_list.append(np.mean(data))
-
-ax.xaxis.set_ticks([50, 150, 250])
-ax.set_xticklabels([\"Group1\", \"Group2\", \"Group3\"])
-ax.yaxis.set_ticks([])
-ax.set(title=\"Sum-Squares\")
-
-mean_mean = np.mean(mean_list)
-ax.axhline(mean_mean, color=\"#999999\")
-ax.plot([80, 220], [mean_list[1], mean_list[1]], \"#999999\")
-ax.plot([80, 120], [mean_list[1] + 0.2, mean_list[1] + 0.2], \"#999999\")
-
-arrow = {
-    \"width\": 0.05,
-    \"length_includes_head\": True,
-    \"head_length\": 0.02,
-    \"head_width\": 2.5,
-    \"color\": \"k\",
-}
-
-d_mean = mean_list[1] - mean_mean
-
-ax.arrow(90, mean_list[1], 0, 0.2, **arrow)
-ax.arrow(90, mean_list[1] + 0.2, 0, -0.2, **arrow)
-ax.arrow(210, mean_list[1] - d_mean, 0, d_mean, **arrow)
-ax.arrow(210, mean_list[1], 0, -d_mean, **arrow)
-ax.text(225, (mean_mean + mean_list[1]) / 2.0, \"$SS_{Treatment}$\", fontsize=\"medium\")
-ax.text(75, mean_list[1] + 0.1, \"$SS_{Error}$\", ha=\"right\", fontsize=\"medium\")",
-)
-
-#code("Text(75, 5.402394513015116, '$SS_{Error}$')", lang: "text")
 
 #figure(
   image("images/inference/anova-sum-squares.png", width: 75%),
@@ -399,33 +314,41 @@ ax.text(75, mean_list[1] + 0.1, \"$SS_{Error}$\", ha=\"right\", fontsize=\"mediu
   注意区别，样本与因素，双样本 ANOVA：$t_"val"^2 = F_"val"$
 ]
 
-#code("galton = pd.read_csv(\"data/galton.csv\")
-galton.head()")
+```python
+galton = pd.read_csv("data/galton.csv")
+galton.head()
+```
 
-#code("   family  father  mother sex  height  nkids
+```text
+   family  father  mother sex  height  nkids
 0       1    78.5    67.0   M    73.2      4
 1       1    78.5    67.0   F    69.2      4
 2       1    78.5    67.0   F    69.0      4
 3       1    78.5    67.0   F    69.0      4
-4       2    75.5    66.5   M    73.5      4", lang: "text")
+4       2    75.5    66.5   M    73.5      4
+```
 
-#code(
-  "f_val, p_val = stats.f_oneway(galton[\"father\"], galton[\"mother\"])
-t_val, p_val_t = stats.ttest_ind(galton[\"father\"], galton[\"mother\"])
+```python
+f_val, p_val = stats.f_oneway(galton["father"], galton["mother"])
+t_val, p_val_t = stats.ttest_ind(galton["father"], galton["mother"])
 
-print(f\"from the t-test, t² = {t_val**2:5.3f}\\nfrom the F-test, F = {f_val:5.3f}\")
+print(f"from the t-test, t² = {t_val**2:5.3f}\nfrom the F-test, F = {f_val:5.3f}")
 
-np.testing.assert_almost_equal(t_val**2, f_val)",
-)
+np.testing.assert_almost_equal(t_val**2, f_val)
+```
 
-#code("from the t-test, t² = 2083.481
-from the F-test, F = 2083.481", lang: "text")
+```text
+from the t-test, t² = 2083.481
+from the F-test, F = 2083.481
+```
 
 === 平方和
 
 - 处理平方和（处理值对总均值的偏差平方和）
 
-$ "SS"_A = sum_(j=1)^k sum_(i=1)^(n_j) (macron(X)_(⋅ j) - macron(X))^2 = sum_(j=1)^k n_j (macron(X)_(⋅ j) - macron(X))^2 $
+$
+  "SS"_A = sum_(j=1)^k sum_(i=1)^(n_j) (macron(X)_(⋅ j) - macron(X))^2 = sum_(j=1)^k n_j (macron(X)_(⋅ j) - macron(X))^2
+$
 
 - 误差平方和（观测值对处理值对偏差平方和）
 
@@ -469,40 +392,48 @@ H₀
 
     [因素 A], [$"SS"_A$], [$r - 1$], [$"SS"_A / (r - 1)$], [$"MS"_A / "MS"_E$],
     [因素 B], [$"SS"_B$], [$s - 1$], [$"SS"_B / (s - 1)$], [$"MS"_B / "MS"_E$],
-    [交互作用], [$"SS"_(A B)$], [$(r - 1)(s - 1)$], [$"SS"_(A B) / ((r - 1)(s - 1))$], [],
+    [交互作用],
+    [$"SS"_(A B)$],
+    [$(r - 1)(s - 1)$],
+    [$"SS"_(A B) / ((r - 1)(s - 1))$],
+    [],
+
     [误差], [$"SS"_E$], [$r s (t - 1)$], [$"SS"_E / (r s (t - 1))$], [],
     [总和], [$"SS"_T$], [$r s t - 1$], [], [],
   ),
   caption: [等重复双因素方差分析表],
 )
 
-#code("data = pd.read_csv(\"data/altman_126.txt\", sep=\",\", names=[\"hs\", \"fetus\", \"observer\"])
+```python
+data = pd.read_csv("data/altman_126.txt", sep=",", names=["hs", "fetus", "observer"])
 
-data.head()")
+data.head()
+```
 
-#code("    hs  fetus  observer
+```text
+    hs  fetus  observer
 0  14.3      1         1
 1  14.0      1         1
 2  14.8      1         1
 3  13.6      1         2
-4  13.6      1         2", lang: "text")
+4  13.6      1         2
+```
 
-#code(
-  "formula = \"hs~C(fetus) + C(observer) + C(fetus):C(observer)\"
+```python
+formula = "hs~C(fetus) + C(observer) + C(fetus):C(observer)"
 lm = smf.ols(formula, data).fit()
 res = anova_lm(lm)
 
-print(res)",
-)
+print(res)
+```
 
-#code(
-  "                        df      sum_sq     mean_sq            F        PR(>F)
+```text
+                        df      sum_sq     mean_sq            F        PR(>F)
 C(fetus)               2.0  324.008889  162.004444  2113.101449  1.051039e-27
 C(observer)            3.0    1.198611    0.399537     5.211353  6.497055e-03
 C(fetus):C(observer)   6.0    0.562222    0.093704     1.222222  3.295509e-01
-Residual              24.0    1.840000    0.076667          NaN           NaN",
-  lang: "text",
-)
+Residual              24.0    1.840000    0.076667          NaN           NaN
+```
 
 === 平方和
 
@@ -516,11 +447,15 @@ $ "SS"_B = r t sum_(j=1)^s (macron(X)_(⋅ j ⋅) - macron(X))^2 $
 
 - 交互平方和
 
-$ "SS"_(A B) = t sum_(i=1)^r sum_(j=1)^s (macron(X)_(i j ⋅) - macron(X)_(i ⋅ ⋅) - macron(X)_(⋅ j ⋅) + macron(X))^2 $
+$
+  "SS"_(A B) = t sum_(i=1)^r sum_(j=1)^s (macron(X)_(i j ⋅) - macron(X)_(i ⋅ ⋅) - macron(X)_(⋅ j ⋅) + macron(X))^2
+$
 
 - 误差平方和
 
-$ "SS"_E = sum_(i=1)^r sum_(j=1)^s sum_(k=1)^t (X_(i j k) - macron(X)_(i j ⋅))^2 $
+$
+  "SS"_E = sum_(i=1)^r sum_(j=1)^s sum_(k=1)^t (X_(i j k) - macron(X)_(i j ⋅))^2
+$
 
 - 期望
 
@@ -546,8 +481,18 @@ $ "SS"_T = "SS"_B + "SS"_E $
     stroke: table-three-line(rgb("000")),
     table.header([方差来源], [平方和], [自由度], [均方], [F 值]),
 
-    [因素 A], [$"SS"_A$], [$p - 1$], [$"SS"_A / (p - 1)$], [$"MS"_A / "MS"_(B(A))$],
-    [因素 B(A)], [$"SS"_(B(A))$], [$q - p$], [$"SS"_(B(A)) / (q - p)$], [$"MS"_(B(A)) / "MS"_E$],
+    [因素 A],
+    [$"SS"_A$],
+    [$p - 1$],
+    [$"SS"_A / (p - 1)$],
+    [$"MS"_A / "MS"_(B(A))$],
+
+    [因素 B(A)],
+    [$"SS"_(B(A))$],
+    [$q - p$],
+    [$"SS"_(B(A)) / (q - p)$],
+    [$"MS"_(B(A)) / "MS"_E$],
+
     [误差], [$"SS"_E$], [$p q n - q$], [$"SS"_E / (p q n - 1)$], [],
     [总和], [$"SS"_T$], [$p q n - 1$], [], [],
   ),
