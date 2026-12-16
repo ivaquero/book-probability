@@ -7,7 +7,7 @@
 
 - 循序渐进：从集合与计数、条件概率出发，经离散/连续分布、期望与矩、联合分布与分布变换，一路到极限定理与指数分布族
 - 主线清晰：以「分布族 — 变换 — 极限」为骨架组织内容，尽量减少碎片化的公式罗列
-- 面向应用：「指数分布族」与共轭先验、充分统计量为统计建模提供概率基础；第 11–14 章把分布工具落到网络上（随机图、节点、群、全网四层指标），并附可运行的 Python 片段
+- 面向应用：「指数分布族」与共轭先验、充分统计量为统计建模提供概率基础；第 11–16 章把概率工具落到统计推断上（统计量与采样、参数估计、参数/非参数检验、回归分析），并附可运行的 Python 片段。另规划把分布工具落到网络上（随机图、节点、群、全网四层指标），相关章节待补。
 
 > 说明：正文中的分布/模拟图由仓库根的 `python/` 绘图包生成后纳入 `images/`（一图一函数、参数可覆盖、可整册重绘），数据表位于 `data/`。
 
@@ -25,6 +25,12 @@
 | 08   | 分布变换       |
 | 09   | 极限定理       |
 | 10   | 指数分布族     |
+| 11   | 概率与分布     |
+| 12   | 统计量与采样   |
+| 13   | 参数估计       |
+| 14   | 参数检验       |
+| 15   | 非参数检验     |
+| 16   | 回归分析       |
 | A    | 附录：概率统计 |
 
 ## 构建
@@ -90,7 +96,7 @@ typst compile book-probability.typ book-probability.pdf
 正文插图由仓库根的 `python/` 包生成：**一个主题一个模块，一张图一个函数**，函数的关键字默认值就是书里那张图的参数（不再有第二份 TOML 配置）。
 
 - 依赖：`uv sync`（matplotlib / numpy / scipy / networkx，见 `pyproject.toml`）
-- 命名规则：`@chart("<topic>/<name>")` → `images/<topic>/<topic>-<name>.png`（`name` 中的 `_` 也转为 `-`），唯一出处是 `python/_io.py`
+- 命名规则：`@chart("<topic>/<name>")` → `images/<topic>/<topic>-<name>.png`；文件名不含 `_`、最多 2 个 `-`、只有扩展名一个 `.`，多余分隔符直接拼接
 - 输出分辨率：`_io.DEFAULT_DPI = 150`，单次可用 `--dpi` 覆盖
 - 主题模块：`distrib / funcs / graphs / metric / network / trials`
 
@@ -105,7 +111,7 @@ typst compile book-probability.typ book-probability.pdf
 
 ### 代码块
 
-- 第 11 章起在正文中给出 Python / networkx 片段，统一用 qooklet 的 `#code("…")`（`lang` 默认 `python`，另有 `breakable` / `width` 参数）
+- 第 11 章起在正文中给出 scipy / statsmodels / networkx 片段，统一用 qooklet 的 `#code("…")`（`lang` 默认 `python`，另有 `breakable` / `width` 参数）。代码输出用 `#code("…", lang: "text")` 紧随其后一并保留
 - 代码写在字符串里，双引号需转义为 `\"`；不要用 ``` 围栏 + 自定义 show 规则，qooklet 的 `code` 已带浅灰圆角底框与语法高亮
 - 片段应与 `python/<topic>.py` 中对应 `make_*` 的算法一致；图仍由脚本生成，不靠截图
 
