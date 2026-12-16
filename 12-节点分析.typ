@@ -71,19 +71,15 @@ nx.density(g), nx.density(ego)              # 0.47, 0.67",
 
 Krackhardt 风筝图（kite graph）由两组顶点构成：0–6 号顶点相互稠密连接，7–9 号呈链状，共 10 顶点 18 边，是展示三种中心度分歧的标准算例。
 
-#code(
-  ```python
-  from operator import itemgetter
+#code("from operator import itemgetter
 
-  g = nx.krackhardt_kite_graph()
-  for name, cent in (
-      (\"degree\", nx.degree_centrality(g)),
-      (\"closeness\", nx.closeness_centrality(g)),
-      (\"betweenness\", nx.betweenness_centrality(g)),
-  ):
-      print(name, sorted(cent.items(), key=itemgetter(1), reverse=True)[:3])
-  ```,
-)
+g = nx.krackhardt_kite_graph()
+for name, cent in (
+    (\"degree\", nx.degree_centrality(g)),
+    (\"closeness\", nx.closeness_centrality(g)),
+    (\"betweenness\", nx.betweenness_centrality(g)),
+):
+    print(name, sorted(cent.items(), key=itemgetter(1), reverse=True)[:3])")
 
 
 输出中节点 3（D）的度中心度最高（$0.667$），节点 5、6（F、G）的近中心度并列最高（$0.643$），节点 7（H）的间中心度最高（$0.389$）——它是链与稠密块之间的唯一通道。三项指标同时垫底的是节点 9（J）：度$0.111$、近$0.310$、间$0$。同一张图、三种「重要」。
@@ -115,16 +111,12 @@ $
   解得$x ≈ 0.2568$、$y ≈ 0.4865$，故$y / x ≈ 1.89$。
 ]
 
-#code(
-  ```python
-  g = nx.DiGraph()
-  g.add_edges_from([(\"B\", \"A\"), (\"C\", \"A\"), (\"C\", \"B\"), (\"D\", \"B\"),
-                    (\"D\", \"C\"), (\"E\", \"D\"), (\"E\", \"F\"), (\"F\", \"A\"),
-                    (\"F\", \"E\"), (\"G\", \"D\"), (\"H\", \"G\"), (\"I\", \"J\"),
-                    (\"J\", \"H\"), (\"J\", \"I\")])          # 10 顶点、14 弧
-  sorted(nx.pagerank(g, alpha=0.85).items(), key=itemgetter(1), reverse=True)[:3]
-  ```,
-)
+#code("g = nx.DiGraph()
+g.add_edges_from([(\"B\", \"A\"), (\"C\", \"A\"), (\"C\", \"B\"), (\"D\", \"B\"),
+                  (\"D\", \"C\"), (\"E\", \"D\"), (\"E\", \"F\"), (\"F\", \"A\"),
+                  (\"F\", \"E\"), (\"G\", \"D\"), (\"H\", \"G\"), (\"I\", \"J\"),
+                  (\"J\", \"H\"), (\"J\", \"I\")])          # 10 顶点、14 弧
+sorted(nx.pagerank(g, alpha=0.85).items(), key=itemgetter(1), reverse=True)[:3]")
 
 
 = 基于路径的其他指标
@@ -155,13 +147,9 @@ Granovetter（1973）指出，正因为朋友往往互为朋友，与不相识�
   caption: "两个六顶点稠密块仅由边 C—J 相连：该边是桥，C 与 J 的间中心度因而远高于其他顶点。",
 )
 
-#code(
-  ```python
-  g = nx.barbell_graph(6, 0)          # 两个完全图由一条边相接
-  nx.has_bridges(g), list(nx.bridges(g))
-  nx.betweenness_centrality(g)
-  ```,
-)
+#code("g = nx.barbell_graph(6, 0)          # 两个完全图由一条边相接
+nx.has_bridges(g), list(nx.bridges(g))
+nx.betweenness_centrality(g)")
 
 
 = 指标的选择

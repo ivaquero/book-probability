@@ -15,16 +15,12 @@ $ sum_v d_"in"(v) = sum_v d_"out"(v) = m, quad sum_v "deg"(v) = 2 m. $
 
 握手引理说明奇度顶点的个数必为偶数。图也可写成邻接矩阵$𝑨$为$0$-$1$矩阵，尺寸$n × n$，其中$A_(i j) = 1$当且仅当$(i, j) ∈ E$；无向图的$𝑨$对称，且$𝑨$的元素平方和等于$2 m$。
 
-#code(
-  ```python
-  import networkx as nx
+#code("import networkx as nx
 
-  g = nx.krackhardt_kite_graph()        # 10 节点、18 边的示例图
-  g.number_of_nodes(), g.number_of_edges()
-  dict(g.degree())                      # 各顶点度数
-  nx.to_numpy_array(g)                  # 邻接矩阵
-  ```,
-)
+g = nx.krackhardt_kite_graph()        # 10 节点、18 边的示例图
+g.number_of_nodes(), g.number_of_edges()
+dict(g.degree())                      # 各顶点度数
+nx.to_numpy_array(g)                  # 邻接矩阵")
 
 
 = Erdős–Rényi 随机图
@@ -123,25 +119,21 @@ $ P[G(n, p)" 连通"] ⟶ e^(-e^(-c)), quad p = (ln n + c) / n, $
   caption: "Dijkstra 的分层结果：颜色表示从源点累计的最短距离。",
 )
 
-#code(
-  ```python
-  from heapq import heappush, heappop
+#code("from heapq import heappush, heappop
 
-  def dijkstra(g, source):
-      dist = {source: 0}
-      heap = [(0, source)]
-      while heap:
-          d, u = heappop(heap)
-          if d > dist.get(u, float(\"inf\")):
-              continue
-          for v, attrs in g[u].items():
-              alt = d + attrs.get(\"weight\", 1)
-              if alt < dist.get(v, float(\"inf\")):
-                  dist[v] = alt
-                  heappush(heap, (alt, v))
-      return dist
-  ```,
-)
+def dijkstra(g, source):
+    dist = {source: 0}
+    heap = [(0, source)]
+    while heap:
+        d, u = heappop(heap)
+        if d > dist.get(u, float(\"inf\")):
+            continue
+        for v, attrs in g[u].items():
+            alt = d + attrs.get(\"weight\", 1)
+            if alt < dist.get(v, float(\"inf\")):
+                dist[v] = alt
+                heappush(heap, (alt, v))
+    return dist")
 
 = Watts–Strogatz 小世界网络
 <WS-小世界>
@@ -201,14 +193,10 @@ $ C(p) ≈ C(0) (1 - p)^3, quad L(p) ∼ ln n, $
   caption: [用随机点对采样估计$L(p)$：与全源计算的形状一致，代价远低于$O(n^2)$。],
 )
 
-#code(
-  ```python
-  import networkx as nx
+#code("import networkx as nx
 
-  g = nx.watts_strogatz_graph(n=1000, k=10, p=0.01, seed=42)
-  nx.average_clustering(g), nx.average_shortest_path_length(g)
-  ```,
-)
+g = nx.watts_strogatz_graph(n=1000, k=10, p=0.01, seed=42)
+nx.average_clustering(g), nx.average_shortest_path_length(g)")
 
 
 = 无标度与优先连接

@@ -64,15 +64,11 @@ $C_i$正是「$i$的两个邻居彼此也是邻居」的概率，取值在$[0, 1
   *解*：$P_3$中，两端点度为$1$，约定$C_i = 0$；中间顶点度为$2$，其两个邻居互不相连，$T_i = 0$，故$C_i = 0$。全网平均$C = 0$。$K_3$中每个顶点度为$2$、经过它的三角形数为$1$，$C_i = 2 × 1 / (2 × 1) = 1$，全网$C = 1$。可见聚类系数对「完全连通」的局部结构取到上界，对树（无三角形）恒为$0$。
 ]
 
-#code(
-  ```python
-  import networkx as nx
+#code("import networkx as nx
 
-  g = nx.karate_club_graph()
-  nx.clustering(g)              # 每个顶点的 C_i
-  nx.average_clustering(g)      # 全网平均 C
-  ```,
-)
+g = nx.karate_club_graph()
+nx.clustering(g)              # 每个顶点的 C_i
+nx.average_clustering(g)      # 全网平均 C")
 
 
 单个顶点的$C_i$要检查其邻居两两是否相连，最坏为$O(n^2)$；把全图三角形一次算完，朴素做法是$O(n^3)$，而借助邻接矩阵的快速乘法可在$O(n^(ω_"mm"))$时间与$O(n^2)$空间内完成三角形计数（$ω_"mm"$为矩阵乘法指数，与上文的团数$ω(G)$无关；目前已证$ω_"mm" < 2.3714$，旧文献中的$O(n^(2.376))$是更早结果的写法）。二部图中不存在三角形，聚类系数恒为$0$。
@@ -184,12 +180,8 @@ $ Q = 1 / (2 m) sum_(i j) [a_(i j) - k_i k_j / (2 m)] δ(c_i, c_j), $
 
 卢浮方法（Louvain method，Blondel 等）针对大型网络，同样以模块性最大为目标：先在当前图上做局部模块性优化得到小群落，再把每个群落缩成一个顶点重复上一过程。它是贪婪启发式算法。原论文用一张 260 万用户、630 万条加权通话记录的比利时移动网络识别出语言社群，并在 .uk 网页图（3900 万顶点、7.83 亿条边）与 Stanford WebBase 网页图（1.18 亿顶点、逾 10 亿条边）上测试，后者耗时 152 分钟；作者报告其经验耗时接近$O(n log n)$。由于枚举全部划分的模块性并不现实，实际使用逐层贪婪近似——理论上继续优化仍可能提高分组质量。
 
-#code(
-  ```python
-  from networkx.algorithms.community import louvain_communities
+#code("from networkx.algorithms.community import louvain_communities
 
-  communities = louvain_communities(g, seed=42)
-  nx.community.modularity(g, communities)
-  ```,
-)
+communities = louvain_communities(g, seed=42)
+nx.community.modularity(g, communities)")
 
