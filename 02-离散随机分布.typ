@@ -100,6 +100,18 @@
   设$X ∼ "Bin"(n, p)$且$q = 1 - p$，则$n - X ∼ "Bin"(n, q)$。
 ]
 
+除了套用 PMF 公式，二项分布的概率与尾部概率可直接计算。例如掷一枚均匀骰子 $256$ 次，出现 $64$ 次「6」的单尾与双尾 $p$ 值：
+
+#code(
+  "from scipy import stats
+n, p, k = 256, 1 / 6, 64
+one = stats.binomtest(k, n, p, alternative=\"greater\").pvalue
+two = stats.binomtest(k, n, p).pvalue
+print(f\"P(X>={k})={one:.3f}, two-sided={two:.3f}\")",
+)
+
+#code("P(X>=64)=0.000, two-sided=0.001", lang: "text")
+
 == Poisson 分布
 <泊松分布>
 
@@ -300,7 +312,7 @@ $
 
 == 独立性
 
-独立与条件独立的定义将在【独立与条件独立】给出。
+独立与条件独立的定义将在【独立与条件独立】中给出。
 
 == 同分布
 

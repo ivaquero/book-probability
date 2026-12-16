@@ -1,7 +1,7 @@
 #import "lib/lib.typ": *
 #show: chapter-style.with(title: "参数检验", info: info)
 
-本章先处理正态性这一前提：经验分布函数、概率图与 Shapiro-Wilk、KS 系检验；随后按单样本、配对双样本、独立双样本的顺序给出 _Z_ 与 _t_ 检验；再讨论方差齐性与相关性检验；最后以单因素与双因素方差分析收尾。
+本章先处理正态性这一前提：经验分布函数、概率图与 Shapiro-Wilk、KS 系检验；随后按单样本、配对双样本、独立双样本的顺序给出 _Z_ 与 _t_ 检验；再讨论方差齐性检验；最后以单因素与双因素方差分析收尾。ANOVA 的方法选择流程见@anova-flow。
 
 = 正态性检验
 
@@ -131,7 +131,7 @@ $ A^2 = -n - sum (2 i - 1) / n [ln F(Y_i) + ln(1 - F(Y_(n + 1 - i)))] $
 
 - $σ^2$已知（_Z_ 检验）
 
-$ Z = (X̂ - μ) / (σ / sqrt(n)) $
+$ Z = (macron(X_n) - μ) / (σ / sqrt(n)) $
 
 #tip[
   分母为分布跨度，跨度越小则统计量越大，越有可能拒绝 H₀。
@@ -231,9 +231,9 @@ $ t = (macron(X)_1 - macron(X)_2) / sqrt(S_1^2 / n_1 + S_2^2 / n_2) $
 
 $ d f = (S_1^2 / n_1 + S_2^2 / n_2)^2 / ((S_1^2 / n_1)^2 / (n_1 - 1) + (S_2^2 / n_2)^2 / (n_2 - 1)) $
 
-= 相关性检验
+= 方差齐性检验
 
-也叫方差相等检验。用于检验两组样本是否独立。
+用于检验两组或多组样本的方差是否相等，是独立双样本 $t$ 检验选择等方差/异方差版本的前提。
 
 == 单样本
 
@@ -245,7 +245,7 @@ $χ^2$检验用途非常广，它在分类资料统计推断中的应用，包�
 
 由定义
 
-$ χ^2 = (n - 1) S^2 / σ^2 = sum (X_i macron(X))^2 / σ^2 ∼ χ^2(n - 1) $
+$ χ^2 = (n - 1) S^2 / σ^2 = sum (X_i - macron(X))^2 / σ^2 ∼ χ^2(n - 1) $
 
 $σ^2$的$1 - α$置信区间
 
@@ -259,12 +259,12 @@ H₀: 样本间是相互独立的。
 
 构造 _F_ 统计量
 
-$ (S_1^2 / S_2^2) / (σ_1 / σ_2^2) ∼ "F"(n_1 - 1, n_2 - 1) $
+$ (S_1^2 / S_2^2) / (σ_1^2 / σ_2^2) ∼ "F"(n_1 - 1, n_2 - 1) $
 
 $σ_1^2 / σ_2^2$的$1 - α$置信区间
 
 $
-  P{F^2_(1 - α / 2, n_1 - 1, n_2 - 2) < F < F^2_(α / 2, n_1 - 1, n_2 - 2)} ⇒ ((S_1^2 / S_2^2) / F^2_(α / 2, n_1 - 1, n_2 - 2), (S_1^2 / S_2^2) / F^2_(1 - α / 2, n_1 - 1, n_2 - 2))
+  P{F_(1 - α / 2)(n_1 - 1, n_2 - 1) < (S_1^2 / S_2^2) / (σ_1^2 / σ_2^2) < F_(α / 2)(n_1 - 1, n_2 - 1)} ⇒ ((S_1^2 / S_2^2) / F_(α / 2)(n_1 - 1, n_2 - 1), (S_1^2 / S_2^2) / F_(1 - α / 2)(n_1 - 1, n_2 - 1))
 $
 
 == 多样本
@@ -287,12 +287,12 @@ ANOVA 的思想是将方差分解为组内方差和组间方差，并观察这�
 
 #figure(
   image("images/inference/anova-test-flowchart.png", width: 75%),
-  caption: [anova-test-selection.flowchart],
-)
+  caption: [ANOVA 方法选择流程],
+) <anova-flow>
 
 设样本有$k$个分组，受到同一因素 _A_ 影响，因素 _A_ 有$n_j$个水平，样本个数$n = k dot n_j$，可得样本方差（也叫均方）
 
-$ std^2 = 1 / d f_T sum (X_(i j) - X̂)^2 "SS"_T / d f_T $
+$ "MS"_T = frac("SS"_T, d f_T) = frac(1, d f_T) sum_(i, j) (X_(i j) - macron(X))^2 $
 
 其中，$"SS"_T$为总偏差平方和，$d f_T$为总自由度。
 
@@ -326,61 +326,12 @@ $ d f_T = d f_A + d f_E $
 
 data.head()")
 
-#code(
-  "<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-.dataframe tbody tr th {
-    vertical-align: top;
-}
-
-.dataframe thead th {
-    text-align: right;
-}
-
-</style>
-<table border=\"1\" class=\"dataframe\">
-  <thead>
-    <tr style=\"text-align: right;\">
-      <th></th>
-      <th>value</th>
-      <th>treatment</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>243</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>251</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>275</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>291</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>4</th>
-      <td>347</td>
-      <td>1</td>
-    </tr>
-  </tbody>
-</table>
-</div>",
-  lang: "text",
-)
+#code("   value  treatment
+0   243          1
+1   251          1
+2   275          1
+3   291          1
+4   347          1", lang: "text")
 
 #code("model = smf.ols(\"value~C(treatment)\", data).fit()
 res = anova_lm(model)
@@ -451,85 +402,12 @@ ax.text(75, mean_list[1] + 0.1, \"$SS_{Error}$\", ha=\"right\", fontsize=\"mediu
 #code("galton = pd.read_csv(\"data/galton.csv\")
 galton.head()")
 
-#code(
-  "<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-.dataframe tbody tr th {
-    vertical-align: top;
-}
-
-.dataframe thead th {
-    text-align: right;
-}
-
-</style>
-<table border=\"1\" class=\"dataframe\">
-  <thead>
-    <tr style=\"text-align: right;\">
-      <th></th>
-      <th>family</th>
-      <th>father</th>
-      <th>mother</th>
-      <th>sex</th>
-      <th>height</th>
-      <th>nkids</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>1</td>
-      <td>78.5</td>
-      <td>67.0</td>
-      <td>M</td>
-      <td>73.2</td>
-      <td>4</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>1</td>
-      <td>78.5</td>
-      <td>67.0</td>
-      <td>F</td>
-      <td>69.2</td>
-      <td>4</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>1</td>
-      <td>78.5</td>
-      <td>67.0</td>
-      <td>F</td>
-      <td>69.0</td>
-      <td>4</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>1</td>
-      <td>78.5</td>
-      <td>67.0</td>
-      <td>F</td>
-      <td>69.0</td>
-      <td>4</td>
-    </tr>
-    <tr>
-      <th>4</th>
-      <td>2</td>
-      <td>75.5</td>
-      <td>66.5</td>
-      <td>M</td>
-      <td>73.5</td>
-      <td>4</td>
-    </tr>
-  </tbody>
-</table>
-</div>",
-  lang: "text",
-)
+#code("   family  father  mother sex  height  nkids
+0       1    78.5    67.0   M    73.2      4
+1       1    78.5    67.0   F    69.2      4
+2       1    78.5    67.0   F    69.0      4
+3       1    78.5    67.0   F    69.0      4
+4       2    75.5    66.5   M    73.5      4", lang: "text")
 
 #code(
   "f_val, p_val = stats.f_oneway(galton[\"father\"], galton[\"mother\"])
@@ -547,7 +425,7 @@ from the F-test, F = 2083.481", lang: "text")
 
 - 处理平方和（处理值对总均值的偏差平方和）
 
-$ "SS"_A = sum_(j=1)^k sum_(i=1)^(n_j) (macron(X)_(⋅ j) - X̂)^2 = sum_(j=1)^k n_j X̂_(⋅ j)^2 $
+$ "SS"_A = sum_(j=1)^k sum_(i=1)^(n_j) (macron(X)_(⋅ j) - macron(X))^2 = sum_(j=1)^k n_j (macron(X)_(⋅ j) - macron(X))^2 $
 
 - 误差平方和（观测值对处理值对偏差平方和）
 
@@ -602,67 +480,12 @@ H₀
 
 data.head()")
 
-#code(
-  "<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-.dataframe tbody tr th {
-    vertical-align: top;
-}
-
-.dataframe thead th {
-    text-align: right;
-}
-
-</style>
-<table border=\"1\" class=\"dataframe\">
-  <thead>
-    <tr style=\"text-align: right;\">
-      <th></th>
-      <th>hs</th>
-      <th>fetus</th>
-      <th>observer</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>14.3</td>
-      <td>1</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>14.0</td>
-      <td>1</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>14.8</td>
-      <td>1</td>
-      <td>1</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>13.6</td>
-      <td>1</td>
-      <td>2</td>
-    </tr>
-    <tr>
-      <th>4</th>
-      <td>13.6</td>
-      <td>1</td>
-      <td>2</td>
-    </tr>
-  </tbody>
-</table>
-</div>",
-  lang: "text",
-)
+#code("    hs  fetus  observer
+0  14.3      1         1
+1  14.0      1         1
+2  14.8      1         1
+3  13.6      1         2
+4  13.6      1         2", lang: "text")
 
 #code(
   "formula = \"hs~C(fetus) + C(observer) + C(fetus):C(observer)\"
@@ -685,15 +508,15 @@ Residual              24.0    1.840000    0.076667          NaN           NaN",
 
 - 处理平方和 1
 
-$ "SS"_A = s t sum_(i=1)^r (macron(X)_(i ⋅ ⋅) - X̂)^2 $
+$ "SS"_A = s t sum_(i=1)^r (macron(X)_(i ⋅ ⋅) - macron(X))^2 $
 
 - 处理平方和 2
 
-$ "SS"_B = r t sum_(j=1)^s (macron(X)_(⋅ j ⋅) - X̂)^2 $
+$ "SS"_B = r t sum_(j=1)^s (macron(X)_(⋅ j ⋅) - macron(X))^2 $
 
 - 交互平方和
 
-$ "SS"_(A B) = t sum_(i=1)^r sum_(j=1)^s (macron(X)_(i j ⋅) - macron(X)_(i ⋅ ⋅) - macron(X)_(⋅ j ⋅) - X̂)^2 $
+$ "SS"_(A B) = t sum_(i=1)^r sum_(j=1)^s (macron(X)_(i j ⋅) - macron(X)_(i ⋅ ⋅) - macron(X)_(⋅ j ⋅) + macron(X))^2 $
 
 - 误差平方和
 
@@ -735,7 +558,7 @@ $ "SS"_T = "SS"_B + "SS"_E $
 
 - 处理平方和（因素 A 间）
 
-$ "SS"_A = sum n_(i ⋅) (macron(X)_(i ⋅ ⋅) - X̂)^2 $
+$ "SS"_A = sum n_(i ⋅) (macron(X)_(i ⋅ ⋅) - macron(X))^2 $
 
 - 处理平方和 2（因素 A 内因素 B 间）
 

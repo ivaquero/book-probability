@@ -178,6 +178,25 @@ CLT 是一个渐近的结果，它告诉我们当$n → ∞$时的$macron(X_n)$�
   加上连续性修正（边界取 44.5 与 55.5）得$Φ(1.1) - Φ(-1.1) ≈ 0.729$，与精确值 0.729 接近。
 ]
 
+CLT 可以用模拟直接观察：从均匀分布反复抽样取均值，均值分布随$n$增大迅速逼近钟形。
+
+#code(
+  "rng = np.random.default_rng(42)
+n = 100000
+data = rng.random(n)
+avg2 = data.reshape((n // 2, 2)).mean(axis=1)
+avg10 = data.reshape((n // 10, 10)).mean(axis=1)
+fig, axes = plt.subplots(1, 3, figsize=(8, 4), sharex=True)
+for ax, d, title in zip(axes, [data, avg2, avg10], [\"data\", \"avg of 2\", \"avg of 10\"], strict=True):
+    ax.hist(d, bins=50)
+    ax.set(title=title)",
+)
+
+#figure(
+  image("images/trials/uniform-sample-mean.png", width: 60%),
+  caption: "均匀样本均值的分布随样本量增大趋近正态",
+)
+
 == 三种收敛
 
 三种收敛方式刻画随机变量序列走向极限的不同强度：几乎必然收敛最强，依概率收敛次之，依分布收敛最弱。LLN 给出样本均值的依概率（乃至几乎必然）收敛，CLT 给出标准化和的依分布收敛。下面对三种收敛分别给出严格定义。
