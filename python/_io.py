@@ -5,8 +5,8 @@ source module and its output file)::
 
     python/<topic>.py  ::  @chart("<topic>/<name>")  ->  images/<topic>/<topic>-<name>.png
 
-    Underscores inside ``<name>`` are rendered as hyphens as well, so every
-    image filename uses ``-`` only.
+    Underscores inside ``<name>`` become hyphens. A stem has at most two ``-``
+    and no dots; extra segments are concatenated directly.
 
 ``images/`` is the asset folder the Typst chapters cite, so renaming a chart id
 renames the figure. Keep them in sync with ``uv run python -m python.cli check``,
@@ -50,14 +50,22 @@ def split_chart_id(chart_id: str) -> tuple[str, str]:
     return topic, name
 
 
+def _image_stem(topic: str, name: str) -> str:
+    """Filename stem with no underscores, at most two hyphens and no dots."""
+    parts = f"{topic}-{name.replace('_', '-')}".split("-")
+    if len(parts) <= 3:
+        return "-".join(parts)
+    return "-".join(parts[:3]) + "".join(parts[3:])
+
+
 def image_path(chart_id: str, root: str | pathlib.Path | None = None) -> pathlib.Path:
-    """Return ``<IMAGES_ROOT>/<topic>/<topic>-<name>.png`` without touching disk."""
+    """Return the canonical ``<IMAGES_ROOT>/<topic>/...png`` path, without disk IO."""
     topic, name = split_chart_id(chart_id)
     if topic not in TOPICS:
         msg = f"unknown topic {topic!r} in chart id {chart_id!r}; expected one of {TOPICS}"
         raise ValueError(msg)
     base = pathlib.Path(root) if root is not None else IMAGES_ROOT
-    return base / topic / f"{topic}-{name.replace('_', '-')}.png"
+    return base / topic / (_image_stem(topic, name) + ".png")
 
 
 def save(fig, path: str | pathlib.Path, dpi: int = DEFAULT_DPI) -> pathlib.Path:

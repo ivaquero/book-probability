@@ -60,8 +60,11 @@ def _suggest(path: str, charts: dict[str, str]) -> str:
     stem = pathlib.PurePosixPath(path).stem
     by_name = {cid.rsplit("/", 1)[-1]: cid for cid in charts}
 
+    variants = {stem, stem.replace("-", "_")}
+    variants.update(v.replace(".", "-") for v in tuple(variants))
+    variants.update(v.replace(".", "_") for v in tuple(variants))
     keys = []
-    for variant in (stem, stem.replace("-", "_")):
+    for variant in variants:
         keys.append(variant)
         keys.extend(
             variant[len(topic) + 1 :]

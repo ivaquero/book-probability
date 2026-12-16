@@ -20,7 +20,7 @@
 ]
 
 #figure(
-  image("images/trials/trials-norm-pdf-cdf.png", width: 60%),
+  image("images/trials/trials-norm-pdfcdf.png", width: 60%),
   caption: "PDF-CDF",
 )
 
