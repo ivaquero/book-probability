@@ -25,10 +25,6 @@
 | 08   | 分布变换       |
 | 09   | 极限定理       |
 | 10   | 指数分布族     |
-| 11   | 随机图         |
-| 12   | 节点分析       |
-| 13   | 群分析         |
-| 14   | 全网分析       |
 | A    | 附录：概率统计 |
 
 ## 构建
@@ -96,7 +92,7 @@ typst compile book-probability.typ book-probability.pdf
 - 依赖：`uv sync`（matplotlib / numpy / scipy / networkx，见 `pyproject.toml`）
 - 命名规则：`@chart("<topic>/<name>")` → `images/<topic>/<topic>_<name>.png`，唯一出处是 `python/_io.py`
 - 输出分辨率：`_io.DEFAULT_DPI = 150`，单次可用 `--dpi` 覆盖
-- 主题模块：`distrib / funcs / graphs / metric / network / trials`，其中 `graphs` 是随机图模型（ER、环格、WS、BFS/Dijkstra），`network` 是网络度量（中心度、PageRank、团与 k-core、三元体、块模型、模块性、组件、互惠、同嗜性）。分形与 Ising 模型的绘图已迁至 `book-dynamics` 的 Julia 配套脚本（见该书 `julia/ch11_*` 与 `julia/ch17_ising_wolff.jl`）
+- 主题模块：`distrib / funcs / graphs / metric / network / trials`
 
 ## 约定规范
 

@@ -16,6 +16,6 @@ __pycache__/
 
 # Build output
 output/
-book-probability.pdf
+*.pdf
 
 test.*
