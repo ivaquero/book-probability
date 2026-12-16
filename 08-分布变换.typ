@@ -154,8 +154,8 @@ $
 
 $
   P(X = k) & = frac(1, β(a, b)) ∫_0^1 binom(n, k) p^k(1 - p)^(n - k) ⋅ p^(a - 1)(1 - p)^(b - 1) dd(p) \
-           & = frac(binom(n, k), β(a, b)) ∫_0^1 p^(a + k - 1)(1 - p)^(b + n - k - 1) dd(p) \
-           & = binom(n, k) frac(β(a + k, b + n - k), β(a, b))
+  & = frac(binom(n, k), β(a, b)) ∫_0^1 p^(a + k - 1)(1 - p)^(b + n - k - 1) dd(p) \
+  & = binom(n, k) frac(β(a + k, b + n - k), β(a, b))
 $
 
 由上，Beta-二项分布可被认为是一个连续的混合模型，可被直接使用，也可被拆分使用。
@@ -306,3 +306,10 @@ $ U_((j)) ∼ "Beta"(j, n − j + 1) $
   ),
   caption: "常见共轭先验",
 )
+
+= 习题
+
++ 设$X ∼ "Uniform"(0, 1)$，$Y = -ln X$，求$Y$的分布。
++ 设$X ∼ 𝒩(0, 1)$，$Y = X^2$，求$Y$的分布。
++ 设$X, Y limits(∼)^("i.i.d.") "Expo"(1)$，求$Z = X + Y$的密度。
++ 设$X ∼ "Bin"(n, p)$，先验$p ∼ "Beta"(a, b)$，观测到$sum X_i = s$，写出$p$的后验分布。
