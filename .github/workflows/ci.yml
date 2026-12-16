@@ -33,4 +33,4 @@ jobs:
         with:
           typst-version: "0.15.1"
       - name: Compile book
-        run: typst compile book-probability.typ /tmp/book-probability.pdf
+        run: typst compile probability.typ /tmp/probability.pdf

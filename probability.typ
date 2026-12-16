@@ -24,3 +24,4 @@
 #chapter("14-回归分析.typ")
 #chapter("A-概率统计.typ")
 #chapter("B-参考答案.typ")
+#chapter("C-模拟实验.typ")
