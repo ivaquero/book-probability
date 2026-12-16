@@ -4,6 +4,9 @@
 2. the asset tree -- ``images/<topic>/<topic>-<name>.png`` (rule in :mod:`._io`)
 3. the chapters   -- ``image("images/...")`` calls in the ``*.typ`` files
 
+Figures listed in :mod:`._static` are imported diagrams: they are known assets
+too, even though no chart writes them.
+
 ``audit()`` returns the drift, so renaming a chart, forgetting to render a figure
 or citing a typo in a chapter is caught here instead of by ``typst compile``
 printing a blank box. The expected path always comes from
@@ -18,6 +21,7 @@ import re
 
 from . import _io
 from ._render import load_all
+from ._static import STATIC_ASSETS
 
 _IMAGE_RE = re.compile(r'#?image\(\s*["\'](?P<path>images/[^"\']+\.png)["\']')
 
@@ -110,6 +114,7 @@ def audit(root: str | pathlib.Path | None = None) -> dict[str, list[str]]:
     refs = chapter_references(base)
     charts = chart_paths(base)
     by_path: dict[str, str] = {v: k for k, v in charts.items()}
+    known = set(by_path) | STATIC_ASSETS
 
     on_disk = {
         p.relative_to(base).as_posix()
@@ -117,22 +122,30 @@ def audit(root: str | pathlib.Path | None = None) -> dict[str, list[str]]:
         if p.is_file()
     }
 
+    cited_missing = [
+        f"{p} (chart {by_path[p]}, cited in {', '.join(refs[p])})"
+        for p in sorted(refs.keys() & by_path.keys())
+        if not (base / p).exists()
+    ]
+    cited_missing += [
+        f"{p} (static asset, cited in {', '.join(refs[p])})"
+        for p in sorted(refs.keys() & STATIC_ASSETS)
+        if not (base / p).exists()
+    ]
+    cited_missing.sort()
+
     return {
-        # a chapter cites a figure no chart writes -> broken include or stale name
+        # cited figure neither generated nor declared as an imported asset
         "cited_unknown": [
             f"{p} (cited in {', '.join(refs[p])}; {hint or 'no matching chart'})"
             for p, hint in (
-                (p, _suggest(p, charts)) for p in sorted(refs) if p not in by_path
+                (p, _suggest(p, charts)) for p in sorted(refs) if p not in known
             )
         ],
-        # canonical chart path is cited but the PNG is not on disk -> render it
-        "cited_missing": [
-            f"{p} (chart {by_path[p]}, cited in {', '.join(refs[p])})"
-            for p in sorted(refs)
-            if p in by_path and not (base / p).exists()
-        ],
-        # PNG on disk that no chart produces -> stale asset, rename or delete
-        "orphan_pngs": sorted(on_disk - set(by_path)),
+        # cited path is known but the PNG is not on disk -> render or restore it
+        "cited_missing": cited_missing,
+        # PNG on disk that neither a chart nor the static list accounts for
+        "orphan_pngs": sorted(on_disk - known),
         # charts available but not cited by any chapter (informational)
         "uncited_charts": sorted(p for p in charts.values() if p not in refs),
     }

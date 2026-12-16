@@ -16,7 +16,7 @@ import matplotlib as mpl
 mpl.use("Agg")  # headless CI: never open a window
 import matplotlib.pyplot as plt
 
-from python import _io, _render, cli
+from python import _align, _io, _render, _static, cli
 from python._registry import chart
 
 
@@ -89,6 +89,35 @@ class ContractTests(unittest.TestCase):
             @chart("distrib/bern_pmf")
             def duplicate() -> None:  # pragma: no cover - never called
                 pass
+
+
+class AuditTests(unittest.TestCase):
+    def test_static_asset_is_cited_without_drift(self) -> None:
+        static = min(_static.STATIC_ASSETS)
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            asset = base / static
+            asset.parent.mkdir(parents=True)
+            asset.write_bytes(b"png")
+            (base / "ch.typ").write_text(f'#image("{static}")', encoding="utf-8")
+
+            report = _align.audit(root=base)
+
+            self.assertEqual(report["cited_unknown"], [])
+            self.assertEqual(report["cited_missing"], [])
+            self.assertEqual(report["orphan_pngs"], [])
+
+    def test_missing_static_asset_is_reported(self) -> None:
+        static = min(_static.STATIC_ASSETS)
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "ch.typ").write_text(f'#image("{static}")', encoding="utf-8")
+
+            report = _align.audit(root=base)
+
+            self.assertEqual(len(report["cited_missing"]), 1)
+            self.assertIn(static, report["cited_missing"][0])
+            self.assertIn("static asset", report["cited_missing"][0])
 
 
 class RegressionTests(unittest.TestCase):

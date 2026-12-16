@@ -98,7 +98,7 @@ typst compile book-probability.typ book-probability.pdf
 - 依赖：`uv sync`（matplotlib / numpy / scipy / networkx，见 `pyproject.toml`）
 - 命名规则：`@chart("<topic>/<name>")` → `images/<topic>/<topic>-<name>.png`；文件名不含 `_`、最多 2 个 `-`、只有扩展名一个 `.`，多余分隔符直接拼接
 - 输出分辨率：`_io.DEFAULT_DPI = 150`，单次可用 `--dpi` 覆盖
-- 主题模块：`distrib / funcs / graphs / metric / network / trials`
+- 主题模块：`distrib / funcs / metric / trials`
 
 ## 约定规范
 
@@ -107,6 +107,7 @@ typst compile book-probability.typ book-probability.pdf
 - 图片路径一律由 chart id 推导（`images/<topic>/<topic>-<name>.png`），绘图脚本里不写死文件名
 - 加一张新图：在对应主题模块里写一个 `@chart("<topic>/<name>")` 的 `make_*` 函数，然后 `uv run python -m python.cli render <topic>/<name>`
 - 章节里引用图片只允许 `images/` 下的规范路径，提交前跑一次 `check`
+- 讲义导入的静态图（流程图、手绘图等）不属 `@chart`：把路径加进 `python/_static.py` 的 `STATIC_ASSETS`，并将 PNG 提交到 `images/`；`check` 仍会报静态图缺失或新出现的未登记 PNG
 - 图注里要写公式时用 `caption: [ ... ]`（内容），不要用 `caption: " ... "`（字符串不会解析数学）
 
 ### 代码块

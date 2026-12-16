@@ -10,7 +10,9 @@ source module and its output file)::
 
 ``images/`` is the asset folder the Typst chapters cite, so renaming a chart id
 renames the figure. Keep them in sync with ``uv run python -m python.cli check``,
-which fails when a chapter cites a missing figure or a figure is never cited.
+which fails when a chapter cites an unknown or missing figure, or when an
+unregistered PNG appears. Imported (non-generated) figures are declared in
+:mod:`._static`.
 """
 
 from __future__ import annotations
