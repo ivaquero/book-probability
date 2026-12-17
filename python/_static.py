@@ -1,7 +1,8 @@
 """Figures imported from the statistics notes, not drawn by ``@chart``.
 
 Chapters 11-16 cite diagrams that came from ``stats/`` (flowcharts, QQ plots,
-hand-drawn guides). They ship in ``images/`` but have no ``make_*`` function.
+hand-drawn guides), and the mock-experiment appendix cites hand-made exercise
+figures. They ship in ``images/`` but have no ``make_*`` function.
 :func:`python._align.audit` treats these exact paths as known static assets:
 citing them is legal, deleting one is still an error, and any *other*
 unregistered PNG remains an orphan.
@@ -18,6 +19,8 @@ STATIC_ASSETS = frozenset(
         "images/distrib/lognormal-density-logscale.png",
         "images/distrib/normal-pdfcdf-at0.png",
         "images/distrib/t-normal-outliers.png",
+        "images/exercises/pallet-profit.png",
+        "images/exercises/taxi-repair.png",
         "images/inference/anova-sum-squares.png",
         "images/inference/anova-test-flowchart.png",
         "images/inference/correlation-method-flowchart.png",
